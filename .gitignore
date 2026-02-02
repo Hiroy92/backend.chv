@@ -1,0 +1,21 @@
+# Ignorar archivos multimedia de WordPress
+wp-content/uploads/
+
+# Ignorar plugins específicos
+wp-content/plugins/wp-dummy-content-generator/
+wp-content/plugins/wordpress-seo/
+wp-content/plugins/classic-editor/
+
+# Logs
+*.log
+wp-content/plugins/dashboard_static_html/includes/hooks/dev_logs/
+
+# Ignorar los borradores
+static/draft/
+
+# Ignorar la carpeta "sin-categoria"
+static/sin-categoria/
+
+
+static/_templates/desktop/sections/generated/
+static/_templates/mobile/sections/generated/

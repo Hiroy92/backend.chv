@@ -1,0 +1,14 @@
+/* Archivo temporal - se generará automáticamente durante el build */
+.rudo-video-block-editor {
+    min-height: 200px;
+}
+
+.rudo-video-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    border: 2px dashed #ddd;
+    border-radius: 8px;
+    background: #fafafa;
+}
