@@ -144,9 +144,19 @@
 
         // var_dump($data_index_post); die();
 
-        $margen_desk    = $bloque['margen_vertical_desktop'];
+        $margen_sup_desk    = $bloque['margen_superior_desktop'] >= 0 ? 'my-start-'.$bloque['margen_superior_desktop'] : '-my-start'.$bloque['margen_superior_desktop'];
+        $margen_inf_desk    = $bloque['margen_inferior_desktop'] >= 0 ? 'my-end-'.$bloque['margen_inferior_desktop']   : '-my-end'.$bloque['margen_inferior_desktop'];
+        $margen_sup_mobi    = $bloque['margen_superior_mobile']  >= 0 ? 'my-start-'.$bloque['margen_superior_mobile']  : '-my-start'.$bloque['margen_superior_mobile'];
+        $margen_inf_mobi    = $bloque['margen_inferior_mobile']  >= 0 ? 'my-end-'.$bloque['margen_inferior_mobile']    : '-my-end'.$bloque['margen_inferior_mobile'];
 
-        $margen_mobi    = $bloque['margen_vertical_mobile'];
+        // Imagen Titulo
+        $image_titulo = '';
+        if (isset($bloque['imagen_titulo']) && !empty($bloque['imagen_titulo'])) {
+            $image_titulo = wp_make_link_relative($bloque['imagen_titulo']); 
+            $image_titulo = str_replace('/wp-content/uploads', '', $image_titulo );  
+            $image_titulo = $image_url.$image_titulo;
+        }
+
 
         // Extraer el valor de key usando una expresión regular
 
@@ -178,9 +188,15 @@
 
                             'activar_titulo_bloque' => $bloque['mostrar_titulo'],
 
+                            'tipo_titulo'           => (int)$bloque['tipo_de_titulo'],
+
                             'titulo_bloque'         => $bloque['titulo'],
 
                             'color_titulo'          => $bloque['color_titulo'],
+
+                            'imagen_titulo'         => $image_titulo,
+
+                            'id_svg_titulo'         => $bloque['id_svg'],
 
                             'mostrar_cat'           => $bloque['mostrar_categoria'],
 
@@ -192,9 +208,19 @@
 
                             'banner_m'              => $bloque['script_banner_mobile'],
 
-                            'margen_desk'           => $margen_desk,
+                            'margen_sup_desk'       => $margen_sup_desk,
 
-                            'margen_mobi'           => $margen_mobi
+                            'margen_inf_desk'       => $margen_inf_desk,
+
+                            'margen_sup_mobi'       => $margen_sup_mobi,
+
+                            'margen_inf_mobi'       => $margen_inf_mobi,
+
+                            'color_fondo'           => $bloque['color_fondo'], 
+
+                            'color_texto'           => $bloque['color_texto'], 
+
+                            'color_box_post'        => $bloque['color_box_post'], 
 
                             // 'activar_mm'            => $bloque[$bloque_prefix."_activar_mm"],
 
@@ -210,14 +236,28 @@
 
         }
 
+        if($bloque['ultra_width']){
+            $extras["ultra_width"] = 'u-full-width';
+        }
+
+        $image_fondo_desk = '';
+        if (isset($bloque['imagen_fondo_desk']) && !empty($bloque['imagen_fondo_desk'])) {
+            $image_fondo_desk = wp_make_link_relative($bloque['imagen_fondo_desk']);
+            $image_fondo_desk = str_replace('/wp-content/uploads', '', $image_fondo_desk['url'] );
+            $image_fondo_desk = $image_url.$image_fondo_desk;
+            $extras['image_fondo_desk'] = $image_fondo_desk;
+        }
+
+        $image_fondo_mob = '';
+        if (isset($bloque['imagen_fondo_mob']) && !empty($bloque['imagen_fondo_mob'])) {
+            $image_fondo = wp_make_link_relative($bloque['imagen_fondo_mob']);
+            $image_fondo = str_replace('/wp-content/uploads', '', $image_fondo['url'] );
+            $image_fondo = $image_url.$image_fondo;
+            $extras['image_fondo_mob'] = $image_fondo;
+        }
+
         $senal = str_replace(['ñ',' ','/'],['n','_','-'],$bloque["senal_de_video"]);
         $extras["senal"] = $senal;
-
-        if(!empty($bloque['color_fondo'])){
-
-            $extras["color_fondo"] = $bloque['color_fondo'];
-
-        }
 
         if(!empty($bloque['section'])){
 
@@ -259,6 +299,13 @@
 
         $extras['first_block'] = $first_block;
 
+        $image_fondo = '';
+        if($device == 'desktop'):
+            $image_fondo = $extras['image_fondo_desk'];
+        else:
+            $image_fondo = $extras['image_fondo_mob'];
+        endif;
+
         $home_bloque_function_name = 'bloque_'.$bloque['diseno_del_bloque'];
 
         $html_items = $templateBlogHome->$home_bloque_function_name($data_index_post, $device, $extras);
@@ -269,7 +316,9 @@
 
                         'post_not_in' => $post__not_in,
 
-                        'hero_image'  => $first_block && isset($data_index_post[0]) ? $data_index_post[0]['imagen_src'] : null
+                        'hero_image'  => $first_block && empty($image_fondo) ? $data_index_post[0]['imagen_src'] : $image_fondo
+
+                        // 'hero_image'  => $first_block && isset($data_index_post[0]) ? $data_index_post[0]['imagen_src'] : null
 
                     );
 
@@ -295,9 +344,10 @@
 
         // $category        = 0;
 
-        $margen_desk    = $bloque['margen_vertical_desktop'];
-
-        $margen_mobi    = $bloque['margen_vertical_mobile'];
+        $margen_sup_desk    = $bloque['margen_superior_desktop'] >= 0 ? 'my-start-'.$bloque['margen_superior_desktop'] : '-my-start'.$bloque['margen_superior_desktop'];
+        $margen_inf_desk    = $bloque['margen_inferior_desktop'] >= 0 ? 'my-end-'.$bloque['margen_inferior_desktop']   : '-my-end'.$bloque['margen_inferior_desktop'];
+        $margen_sup_mobi    = $bloque['margen_superior_mobile']  >= 0 ? 'my-start-'.$bloque['margen_superior_mobile']  : '-my-start'.$bloque['margen_superior_mobile'];
+        $margen_inf_mobi    = $bloque['margen_inferior_mobile']  >= 0 ? 'my-end-'.$bloque['margen_inferior_mobile']    : '-my-end'.$bloque['margen_inferior_mobile'];
 
         $data =  array(
 
@@ -305,9 +355,13 @@
 
                         'banner_m'          => $bloque['script_banner_mobile'],
 
-                        'margen_desk'       => $margen_desk,
+                        'margen_sup_desk'   => $margen_sup_desk,
 
-                        'margen_mobi'       => $margen_mobi,
+                        'margen_inf_desk'   => $margen_inf_desk,
+
+                        'margen_sup_mobi'   => $margen_sup_mobi,
+
+                        'margen_inf_mobi'   => $margen_inf_mobi,
 
                     );
 
@@ -475,48 +529,60 @@
 
     }
 
-    function size_image($device, $key){
+    function size_image($device, $key) {
 
         global $block_style;
 
-        $group_1 = array('1');    // medium
+        $config = [
+            'group_1' => [
+                'styles' => ['1', '5', 'superespecial'],
+                'sizes'  => [
+                    'desktop' => ['medium_large', 'medium'],
+                    'mobile'  => ['medium_large', 'thumbnail'],
+                ],
+            ],
+            'group_2' => [
+                'styles' => ['2', '4'],
+                'sizes'  => [
+                    'desktop' => ['medium'],
+                    'mobile'  => ['medium'],
+                ],
+            ],
+            'group_3' => [
+                'styles' => ['3'],
+                'sizes'  => [
+                    'desktop' => ['large'],
+                    'mobile'  => ['medium'],
+                ],
+            ],
+            'group_4' => [
+                'styles' => ['6', '7', '8', '9'],
+                'sizes'  => [
+                    'desktop' => ['medium_large', 'medium'],
+                    'mobile'  => ['medium_large'],
+                ],
+            ],
+        ];
 
-        $group_2 = array('2');    // medium_large & medium
+        foreach ($config as $group) {
 
-        $group_3 = array('3');     // medium_large
+            if (!in_array($block_style, $group['styles'], true)) {
+                continue;
+            }
 
-        $group_4 = array('4');     // large
+            $sizes = $group['sizes'][$device] ?? [];
 
-        $group_5 = array('6');     // medium_large
+            // Si hay más de un tamaño, el primero es para la primera imagen
+            if (count($sizes) > 1) {
+                return $key === 0 ? $sizes[0] : $sizes[1];
+            }
 
-        if(in_array($block_style, $group_1)){
-
-            if($device == 'desktop'){ $img_size = $key == 0 ? 'medium_large' : 'medium'; }
-
-            else{ $img_size =  $key == 0 ? 'medium_large' : 'thumbnail'; }
-
-        }elseif(in_array($block_style, $group_2)){
-
-            $img_size = 'medium';
-
-        }elseif(in_array($block_style, $group_3)){
-
-            if($device == 'desktop'){ $img_size = 'large'; }
-
-            else{ $img_size = 'medium'; }
-
-        }elseif(in_array($block_style, $group_4)){
-
-            if($device == 'desktop'){ $img_size = $key == 0 ? 'medium_large' : 'medium'; }
-
-            else{ $img_size = 'medium_large'; }
-
-        }elseif(in_array($block_style, $group_5)){
-            $img_size = 'large';
+            // Si solo hay un tamaño
+            return $sizes[0] ?? 'medium';
         }
 
-        return $img_size;
-
+        // Fallback seguro
+        return 'medium';
     }
 
     function autor_columnista($post_id, $data_index_post, $image_url){

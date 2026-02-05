@@ -291,10 +291,12 @@
 
         if( class_exists('acf') ) {
 
-            $extra_data = get_field('_extra_categoria','category_'.$post->term_id);
+            $extra_data = get_fields('category_'.$post->term_id);
 
-            if (isset($extra_data['_programa_imagen_portada']['sizes'][$image_size]) && !empty($extra_data['_programa_imagen_portada']['sizes'][$image_size])) {
-                $imagen_post = wp_make_link_relative($extra_data['_programa_imagen_portada']['sizes'][$image_size]); 
+            // var_dump($extra_data);
+
+            if (isset($extra_data['_programa_imagen_landscape']['sizes'][$image_size]) && !empty($extra_data['_programa_imagen_landscape']['sizes'][$image_size])) {
+                $imagen_post = wp_make_link_relative($extra_data['_programa_imagen_landscape']['sizes'][$image_size]); 
                 $imagen_post = str_replace('/wp-content/uploads', '', $imagen_post );  
                 
                 // $root       = ABSPATH;
@@ -306,7 +308,39 @@
                     $imagen_post = $imagen_post.'.webp';
                 }
 
-                $extra_data['_programa_imagen_portada'] = $image_url.$imagen_post;  
+                $extra_data['_programa_imagen_landscape'] = $image_url.$imagen_post;  
+            }
+
+            if (isset($extra_data['_programa_imagen_portrait']['sizes'][$image_size]) && !empty($extra_data['_programa_imagen_portrait']['sizes'][$image_size])) {
+                $imagen_post = wp_make_link_relative($extra_data['_programa_imagen_portrait']['sizes'][$image_size]); 
+                $imagen_post = str_replace('/wp-content/uploads', '', $imagen_post );  
+                
+                // $root       = ABSPATH;
+                $upload_dir = wp_upload_dir();
+                $filepath = $upload_dir['basedir'] . $imagen_post.'.webp';
+                $filepath = str_replace('//','/',$filepath);
+                if(file_exists($filepath)){
+                    // var_dump($filepath); die();
+                    $imagen_post = $imagen_post.'.webp';
+                }
+
+                $extra_data['_programa_imagen_portrait'] = $image_url.$imagen_post;  
+            }
+
+            if (isset($extra_data['_programa_imagen_full_screen']['sizes'][$image_size]) && !empty($extra_data['_programa_imagen_full_screen']['sizes'][$image_size])) {
+                $imagen_post = wp_make_link_relative($extra_data['_programa_imagen_full_screen']['sizes'][$image_size]); 
+                $imagen_post = str_replace('/wp-content/uploads', '', $imagen_post );  
+                
+                // $root       = ABSPATH;
+                $upload_dir = wp_upload_dir();
+                $filepath = $upload_dir['basedir'] . $imagen_post.'.webp';
+                $filepath = str_replace('//','/',$filepath);
+                if(file_exists($filepath)){
+                    // var_dump($filepath); die();
+                    $imagen_post = $imagen_post.'.webp';
+                }
+
+                $extra_data['_programa_imagen_full_screen'] = $image_url.$imagen_post;  
             }
 
             // if (isset($extra_data['_imagen_vertical']['sizes'][$image_size]) && !empty($extra_data['_imagen_vertical']['sizes'][$image_size])) {
@@ -321,25 +355,27 @@
         }
 
         $data_index_post=array(
-                'post_id'          => $post_id,
-                'url'              => $post_url,
-                'titulo'           => $post->name,
-                'imagen_src'       => $extra_data['_programa_imagen_portada'],
-                'extracto'         => $post->description,
-                'categoria'        => '',
-                'categoria_hijas'  => '',
-                'categoria_slug'   => '',
-                'categoria_url'    => '',
-                // 'tag_primario'     => $tag_primario_name,
-                // 'tag_primario_url' => $tag_primario_url,
-                'autor'            => '',
-                'fecha'            => '',
-                'fecha_post'       => '',
-                'hora'             => '',
-                'fecha_o_hora_txt' => '',
-                'post_format'      => '',
-                'presentador'      => $extra_data['_programa_presentador'],
-                'horario'          => $extra_data['_programa_horario']
+                'post_id'               => $post_id,
+                'url'                   => $post_url,
+                'titulo'                => $post->name,
+                'imagen_src'            => $extra_data['_programa_imagen_landscape'],
+                'imagen_portrait_src'   => $extra_data['_programa_imagen_portrait'],
+                'imagen_full_src'       => $extra_data['_programa_imagen_full_screen'],
+                'extracto'              => $post->description,
+                'categoria'             => '',
+                'categoria_hijas'       => '',
+                'categoria_slug'        => '',
+                'categoria_url'         => '',
+                // 'tag_primario'           => $tag_primario_name,
+                // 'tag_primario_url'       => $tag_primario_url,
+                'autor'                 => '',
+                'fecha'                 => '',
+                'fecha_post'            => '',
+                'hora'                  => '',
+                'fecha_o_hora_txt'      => '',
+                'post_format'           => '',
+                'presentador'           => $extra_data['_programa_presentador'],
+                'horario'               => $extra_data['_programa_horario']
 
         );
 

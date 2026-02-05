@@ -108,21 +108,13 @@ function current_cron_category_desktop(){
 
             // var_dump($extra_data); die();
 
-            // VERIFICA SI LA CATEGORIA ES UN PROGRAMA
-            if(!empty($extra_data) && $extra_data['_programa_es_programa']){
-
-                if($extra_data['_programa_es_portada_programa']){
-                    // PORTADA DE PROGRAMAS
-                    $result = call_user_func('rtb_dps_category_portada', $name_by_device, $categoria );
-                }else{
-                    // CONTENIDO DE PROGRAMA
-                    $result = call_user_func('rtb_dps_category_page_programa', $name_by_device, $categoria, $extra_data );
-                }
-
-            }elseif(!empty($extra_data) && $extra_data['_categoria_listado']){
-                // CATEGORIA COMO LISTA.
-                $result = call_user_func('rtb_dps_category_list_note', $name_by_device, $categoria );
-            }else{
+            if ($categoria->slug == 'programas') {
+                $result = call_user_func('rtb_dps_category_portada', $name_by_device, $categoria );
+            }
+            elseif(!empty($extra_data) && $extra_data['_programa_es_programa']){
+                $result = call_user_func('rtb_dps_category_page_programa', $name_by_device, $categoria, $extra_data );
+            }
+            else{
                 // CONTRUCCION DEL SLUG PARA LAS CATEGORIAS ANIDADAS
                 $id_padre               = $categoria->parent;
                 $url_padre              = "";

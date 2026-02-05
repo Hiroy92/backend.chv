@@ -204,9 +204,12 @@ function current_cron_desktop_index(){
             'incluir_en_bloque_anidado' => '',
             'incluir_lateral_mas_leidos' => '',
             'titulo' => '',
-            'color_titulo' => '',
             'mostrar_titulo' => '',
+            'tipo_de_titulo' => '',
+            'color_titulo' => '',
             'enlace_del_titulo' => '',
+            'imagen_titulo' => '',
+            'id_svg' => '',
             'mostrar_categoria' => '',
             'mostrar_fecha_y_hora' => '',
             'numero_de_notas' => '',
@@ -214,8 +217,16 @@ function current_cron_desktop_index(){
             'categorias' => '',
             'script_banner' => '',
             'script_banner_mobile' => '',
-            'margen_vertical_desktop' => '',
-            'margen_vertical_mobile' => '',
+            'margen_superior_desktop' => '',
+            'margen_inferior_desktop' => '',
+            'margen_superior_mobile' => '',
+            'margen_inferior_mobile' => '',
+            'color_fondo' => '', 
+            'color_texto' => '', 
+            'color_box_post' => '', 
+            'ultra_width' => '', 
+            'imagen_fondo_desk' => '',
+            'imagen_fondo_mob' => '',
 
         );
 
@@ -226,7 +237,9 @@ function current_cron_desktop_index(){
             if(!$fields) continue;
 
             $datos_bloques_aux['titulo'] = $value->post_title;
-            // var_dump($fields); die();
+
+            // if($value->post_title == 'Bloque 2'): var_dump($fields); die(); endif;
+
             foreach($fields as $key2 => $value2):
                 if(isset($datos_bloques_aux[$key2])):
                     $datos_bloques_aux[$key2] =  $value2;
@@ -839,6 +852,8 @@ function block_html($orden_page, $device){
 
     $html_nested = '';
 
+    $first_block = true;
+
     // var_dump($orden_page); die();
 
     if (isset($orden_page) && !empty($orden_page)) {
@@ -857,7 +872,7 @@ function block_html($orden_page, $device){
 
                 } else {
 
-                    if($bloque['datos_bloques']['diseno_del_bloque'] !== 'anidado' && $first_block !== true){ $first_block = true; }
+                    // if($bloque['datos_bloques']['diseno_del_bloque'] !== 'anidado' && $first_block !== true){ $first_block = true; }
 
                     $html_tmp = construction_block($bloque['datos_bloques'] , $device, $post__not_in, $first_block);
 
@@ -876,6 +891,8 @@ function block_html($orden_page, $device){
                 if(isset($html_tmp['hero_image']) && !empty($html_tmp['hero_image']) && empty($hero_image)){
 
                     $hero_image = $html_tmp['hero_image'];
+
+                    $first_block = false;
 
                 }
 

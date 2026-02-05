@@ -1123,91 +1123,40 @@ function rtb_dps_category_portada($device='desktop', $categoria=null){
     $html           = '';
     $post__not_in   = array();
 
-    $page_adm_home_id = 429;
-    $orden_page = get_field('bloques',$page_adm_home_id);
 
-    if (isset($orden_page) && !empty($orden_page)) {
+    $data_programs = get_fields(384);
 
-        $nested_status = false;
-        $nested_block = '<div class="inner-section | _row | mob:py-start-20 mob:my-end-40 | desk:my-end-120" style="--col-gap: 1.25rem;">
-                            <div class="inner-section__content | _col-md-8">
-                                {{nested_content}}
-                            </div>
+    // var_dump($data_programs);
 
-                            <div class="inner-section__aside | _col-md-4">
-                                {{aside_content}}                            
-                            </div>
+    $data_tmp = [];
 
-                        </div> ';
+    if (isset($data_programs['portada_programa']) && !empty($data_programs['portada_programa'])) {
+        foreach ($data_programs['portada_programa'] as $key => $value) {
+            if ($value['activar']) {
 
-        $nested_block_aux = '';
-        $html_nested = '';
-        $count_post = 0;
-        $first_block = false;
+                $data_post = [];
+                
+                if( $value['programas']!=false && isset($value['programas'])){
+                    foreach ($value['programas'] as $k => $post) {
 
-        foreach ($orden_page as $key => $bloque) {
-            if ($bloque['datos_bloques']['activar']) {
-
-                $html_tmp   = '';
-
-                // $bloque['datos_bloques']['section'] = true;
-                $bloque['datos_bloques']['programas'] = true;
-
-                if($bloque['datos_bloques']['diseno_del_bloque'] == 'publicidad'){
-                    $html_tmp = publicity_block($bloque['datos_bloques'] , $name_by_device, $post__not_in);
-                } else {
-                    if($bloque['datos_bloques']['diseno_del_bloque'] !== 'anidado' && $first_block !== true){ $first_block = true; }
-                    $html_tmp = construction_block($bloque['datos_bloques'] , $name_by_device, $post__not_in, $first_block);
-                }
-
-                if (isset($html_tmp['post_not_in']) && count($html_tmp['post_not_in']) > 0) {
-                    foreach ($html_tmp['post_not_in'] as $key2 => $id_not) {
-                        $post__not_in[$id_not] = $id_not;
+                        $data_index_post_tmp = rtb_return_array_data_category( (object)$post, 'medium', $site_url, $image_url,$search_url);
+                        $data_post[] = $data_index_post_tmp;
                     }
-                }
-
-                if(isset($html_tmp['hero_image']) && !empty($html_tmp['hero_image']) && empty($hero_image)){
-                    $hero_image = $html_tmp['hero_image'];
-                }
-
-                if($bloque['datos_bloques']['diseno_del_bloque'] == 'anidado' ){
-                    $bloque['datos_bloques']['incluir_en_bloque_anidado'] = false; // elimina bug
-                    $nested_status = true;
-                    $nested_block_aux = $nested_block;
-                    $nested_block_aux = str_replace('{{aside_content}}', $html_tmp['html_item'], $nested_block_aux);
-                    // var_dump($nested_block_aux); die();
                 } 
 
-                if($nested_status && $bloque['datos_bloques']['incluir_en_bloque_anidado']){
-                    $html_nested .= $html_tmp['html_item'];  
-                } elseif($bloque['datos_bloques']['diseno_del_bloque'] !== 'anidado') {
-                    
-                    $nested_status = false;
-                    $nested_block_aux = str_replace('{{nested_content}}', $html_nested, $nested_block_aux);
-                    $html .= $nested_block_aux;
-                    $html_nested        = '';
-                    $nested_block_aux   = ''; 
+                $data_tmp[$key]['title'] =  $value['titulo'];
+                $data_tmp[$key]['data']  =  $data_post;
 
-                    $html .= $html_tmp['html_item'];
-                }
-
-                // $html .= $html_tmp['html_item'];
             }
-            
         }
-
-        if(!empty($nested_block_aux)){
-            $nested_block_aux = str_replace('{{nested_content}}', $html_nested, $nested_block_aux);
-            $html .= $nested_block_aux;
-            $html_nested        = '';
-            $nested_block_aux   = ''; 
-        }
-
-        // var_dump($html); die();
     }
 
+    $html_tmp = $templateBlogDPSCategories->programs_list($data_tmp, $name_by_device);
+
+    $template_page = str_replace('{{html_content}}', $html_tmp, $template_page);
+    
+
     $template_page = str_replace('{{hero_image}}', $hero_image , $template_page);
-    $template_page = str_replace('{{html_content}}', $html , $template_page);
     
 
     //GENERAMOS ARCHIVO

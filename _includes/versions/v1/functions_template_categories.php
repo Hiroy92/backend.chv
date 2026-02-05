@@ -813,6 +813,73 @@ class templateBlogDPSCategories
       return $html;
 
     }
+
+
+    //Nuevo
+
+    function programs_list($data=[],$device=''){
+
+      $html      = '';
+      // var_dump($data); die();
+      ob_start();
+      ?>
+
+      <?php if($device=='desktop' && !empty($data)>0): ?>
+
+        <?php foreach($data as $key=>$value): ?>
+
+          <h1><?= $value['title'] ?></h1>
+          <div class="carrusel-wrapper">
+              <button class="btn btn-left" onclick="scrollCarrusel(this, -1)">‹</button>
+              
+              <div class="carrusel">
+
+                  <?php foreach($value['data'] as $k=>$post): ?>
+                    <a href="<?= $post['url']; ?>" class="bloque">
+                        <img src="<?= $post['imagen_src'] ?>">
+                        <h3><?= $post['titulo'] ?></h3>
+                    </a>
+                  <?php endforeach; ?>
+
+              </div>
+
+              <button class="btn btn-right" onclick="scrollCarrusel(this, 1)">›</button>
+          </div>
+        <?php endforeach; ?>
+
+
+      <?php elseif($device=='mobile' && count($data)>0 ): ?>
+
+        <h1><?= $data['title'] ?></h1>
+        <div class="carrusel-wrapper">
+            <button class="btn btn-left" onclick="scrollCarrusel(this, -1)">‹</button>
+            
+            <div class="carrusel">
+
+                <?php foreach($data as $key=>$value): ?>
+                  <a href="<?= $value['url']; ?>" class="bloque">
+                      <img src="<?= $value['imagen_src'] ?>">
+                      <h3><?= $value['titulo'] ?></h3>
+                  </a>
+                <?php endforeach; ?>
+
+            </div>
+
+            <button class="btn btn-right" onclick="scrollCarrusel(this, 1)">›</button>
+        </div>
+        
+      <?php
+      endif;
+
+      $html = ob_get_contents();
+      ob_end_clean();
+      return $html;
+
+    }
+
+
+
+
     
 
 

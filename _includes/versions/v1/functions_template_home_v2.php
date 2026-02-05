@@ -24,9 +24,19 @@ class templateBlogHome
 
       $html      = '';
 
-      $i_for     = 0;
+      $banner     = 0;
 
       $coun_post = count($data);
+
+      if($device == 'desktop'):
+        $coun_post = !empty($extra["banner_d"]) ? ++$coun_post : $coun_post;
+      else:
+        $coun_post = !empty($extra["banner_m"]) ? ++$coun_post : $coun_post;
+      endif;
+
+      $col_block = 12/$coun_post < 3 ? 3 : 12/$coun_post;
+
+      // var_dump($coun_post); die(); 
 
       ob_start();
 
@@ -34,152 +44,76 @@ class templateBlogHome
       <!-- bloque_1 -->
       <?php if($device=='desktop' && count($data)>0 ): ?>
 
-        <section
-          id="destacados"
-          class="main-section | u-relative | row | mobile:my-end-36 | desktop:my-end-32 desktop:-my-start-132"
+        <section id="destacados"
+          class="main-section | u-relative | mobile:<?= $extra["margen_sup_mobi"]; ?>  mobile:<?= $extra["margen_inf_mobi"]; ?> | desktop:<?= $extra["margen_sup_desk"]; ?> desktop:<?= $extra["margen_inf_desk"]; ?>"
         >
-          <div class="col-md-3">
-            <article class="the-card">
-              <div class="the-card__media">
-                <a href="#nacional" class="the-card__bag | the-bag">Nacional</a>
 
-                <picture class="the-card__picture">
-                  <source
-                    srcset="https://placehold.co/350x226"
-                    media="(max-width: 767px)"
-                  >
-                  <img
-                    loading="lazy"
-                    src="https://placehold.co/297x226"
-                    alt="{title}"
-                    width="297"
-                    height="226"
-                    class="the-card__image | u-aspect-ratio"
-                    style="--mobile-aspect-ratio: 350/226; --desktop-aspect-ratio: 297/226;"
-                  >
-                </picture>
+          <!-- TITULO -->
+          <?php if ($extra["activar_titulo_bloque"] ): ?>
+            <?= $this->titulo($extra); ?>
+          <?php endif ?>
+
+          <div class="main-section__body | mobile:-mx-end | mobile:hide">
+            <div class="row">
+              <?php foreach($data as $key => $value): ?>
+              <div class="col-md-<?= $col_block; ?>">
+                <article class="the-card" <?php if($key > 0): ?> data-mobile-type="lateral" <?php endif; ?> >
+                  <div class="the-card__media">
+                    
+                    <a href="<?= $value['categoria_url']; ?>" class="the-card__bag | the-bag <?php if($key = 0): ?> | mobile:hide <?php endif; ?>" title="<?= $value['titulo']; ?>" ><?= $value['categoria']; ?></a>
+
+                    <span class="the-card__icon | the-circle-icon | mobile:hide">
+                      <svg  alt="Reproducir" aria-hidden="true" class="the-circle-icon__image" >
+                        <use href="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/sprite.svg#play"></use>
+                      </svg>
+                    </span>
+
+                    <picture class="the-card__picture">
+                      <source
+                        srcset="https://placehold.co/136x106"
+                        media="(max-width: 767px)"
+                      >
+                      <img
+                        <?php if($extra['first_block'] && $key == 0){ ?>fetchpriority="high" loading="eager" decoding="async"<?php } else { ?> loading="lazy" <?php } ?>
+                        src="<?= $value['imagen_src']; ?>"
+                        alt="<?= $value['titulo']; ?>"
+                        width="297"
+                        height="226"
+                        class="the-card__image | u-aspect-ratio"
+                        style="--mobile-aspect-ratio: 136/106; --desktop-aspect-ratio: 297/226;"
+                      >
+                    </picture>
+                  </div>
+
+                  <div class="the-card__caption">
+                    <a
+                      href="<?= $value['categoria_url']; ?>"
+                      class="the-card__category | the-bag | desktop:hide | all:my-end-8"
+                      data-size="smaller"
+                      ><?= $value['categoria']; ?></a
+                    >
+
+                    <h2 class="the-card__title">
+                      <a href="<?= $value['url']; ?>" class="the-card__permalink">
+                        <?= $value['titulo']; ?>
+                      </a>
+                    </h2>
+                  </div>
+                </article>
               </div>
+              <?php endforeach; ?>
 
-              <div class="the-card__caption">
-                <h2 class="the-card__title">
-                  <a href="#" class="the-card__permalink">
-                    Mujer murió en medio de peregrinación hacia el Santuario de
-                    Lo Vásquez
-                  </a>
-                </h2>
+              <?php if(!empty($extra["banner_d"])): ?>
+              <div class="col-md-3 | u-size u-mobile-center | mobile:my-start-8" style="--size: 300px;">
+                <div class="u-the-banner u-overflow:hidden u-border-radius" style="display: flex; justify-content: center; min-height: 250px;">
+                  <?=$extra["banner_d"];?>
+                </div>
               </div>
-            </article>
-          </div>
+              <?php endif; ?>
 
-          <div class="col-md-3">
-            <article class="the-card" data-mobile-type="lateral">
-              <div class="the-card__media">
-                <a
-                  href="#deportes"
-                  class="the-card__bag | the-bag | mobile:hide"
-                  >Deportes</a
-                >
-
-                <picture class="the-card__picture">
-                  <source
-                    srcset="https://placehold.co/136x106"
-                    media="(max-width: 767px)"
-                  >
-                  <img
-                    loading="lazy"
-                    src="https://placehold.co/297x226"
-                    alt="{title}"
-                    width="297"
-                    height="226"
-                    class="the-card__image | u-aspect-ratio"
-                    style="--mobile-aspect-ratio: 136/106; --desktop-aspect-ratio: 297/226;"
-                  >
-                </picture>
-              </div>
-
-              <div class="the-card__caption">
-                <a
-                  href="#deportes"
-                  class="the-card__category | the-bag | desktop:hide | all:my-end-8"
-                  data-size="smaller"
-                  >Deportes</a
-                >
-
-                <h2 class="the-card__title">
-                  <a href="#" class="the-card__permalink">
-                    ¡Campaña histórica! Colo Colo venció a Universidad de Chile
-                    y se coronó tetracampeón del fútbol femenino
-                  </a>
-                </h2>
-              </div>
-            </article>
-          </div>
-
-          <div class="col-md-3">
-            <article class="the-card" data-mobile-type="lateral">
-              <div class="the-card__media">
-                <a
-                  href="#chv-noticias"
-                  class="the-card__bag | the-bag | mobile:hide"
-                  >CHV Noticias</a
-                >
-
-                <span class="the-card__icon | the-circle-icon | mobile:hide">
-                  <svg
-                    alt="Reproducir"
-                    aria-hidden="true"
-                    class="the-circle-icon__image"
-                  >
-                    <use href="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/sprite.svg#play"></use>
-                  </svg>
-                </span>
-
-                <picture class="the-card__picture">
-                  <source
-                    srcset="https://placehold.co/136x106"
-                    media="(max-width: 767px)"
-                  >
-                  <img
-                    loading="lazy"
-                    src="https://placehold.co/297x226"
-                    alt="{title}"
-                    width="297"
-                    height="226"
-                    class="the-card__image | u-aspect-ratio"
-                    style="--mobile-aspect-ratio: 136/106; --desktop-aspect-ratio: 297/226;"
-                  >
-                </picture>
-              </div>
-
-              <div class="the-card__caption">
-                <a
-                  href="#chv-noticias"
-                  class="the-card__category | the-bag | desktop:hide | all:my-end-8"
-                  data-size="smaller"
-                  >CHV Noticias</a
-                >
-
-                <h2 class="the-card__title">
-                  <a href="#" class="the-card__permalink">
-                    VIDEO | Vendedor ambulante fue detenido en Lo Vásquez tras
-                    resistirse a control policial
-                  </a>
-                </h2>
-              </div>
-            </article>
-          </div>
-
-          <div
-            class="col-md-3 | u-size u-mobile-center | mobile:my-start-8"
-            style="--size: 300px;"
-          >
-            <div class="u-the-banner u-overflow:hidden u-border-radius">
-              <img
-                src="https://placehold.co/300x250/yellow/black"
-                alt="{banner}"
-              >
             </div>
           </div>
+
         </section>
 
       <?php elseif($device=='mobile' && count($data)>0 ): ?>
@@ -479,65 +413,46 @@ class templateBlogHome
 
       $col = $extra['section'] == true ? 4 : 3;
 
+      // var_dump($extra); die();
+
       ob_start();
 
       ?>
       <!-- bloque_2 -->
       <?php if($device=='desktop' && count($data)>0 ): ?>
 
-        <section
-          id="chv-noticias"
-          class="main-section | u-bg u-full-width | mobile:py-start-36 mobile:py-end-48 | desktop:py-start-40 desktop:py-end-84"
-          style="--color-bg:var(--color-noticias-100); --color-fg: var(--color-white-100);"
+        <section id="chv-noticias"
+          class="main-section | u-bg <?= $extra['ultra_width']; ?> | mobile:py-start-36 mobile:py-end-48 | desktop:py-start-40 desktop:py-end-84
+          | mobile:<?= $extra["margen_sup_mobi"]; ?>  mobile:<?= $extra["margen_inf_mobi"]; ?> | desktop:<?= $extra["margen_sup_desk"]; ?> desktop:<?= $extra["margen_inf_desk"]; ?>
+          "
+          style="--color-bg: <?= $extra['color_fondo']; ?>; --color-fg: <?= $extra['color_texto']; ?>;"
         >
           <div class="main-section__container | u-container">
-            <header
-              class="main-section__header | mobile:my-end-28 | desktop:my-end-40 desktop:px-start-36"
-            >
-              <svg
-                alt="CHV"
-                aria-hidden="true"
-                class="main-section__icon | u-img"
-                height="46"
-                style="--mobile-width: 10.375rem; --desktop-width: 13.375rem;"
-                width="214"
-              >
-                <use href="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/sprite.svg#chv-alt"></use>
-              </svg>
-            </header>
+
+            <!-- TITULO -->
+            <?php if ($extra["activar_titulo_bloque"] ): ?>
+              <?= $this->titulo($extra); ?>
+            <?php endif ?>
 
             <div class="main-section__body | mobile:hide">
               <div class="main-grid" data-template="3-columns-a">
                 <div class="main-grid__item">
-                  <div
-                    class="the-box"
-                    style="--main-color-bg: var(--color-noticias-300);"
-                  >
+                  <div class="the-box" style="--main-color-bg: <?= $extra['color_box_post']; ?>;" >
                     <article class="the-card">
                       <div class="the-card__media">
-                        <span
-                          class="the-card__icon | the-circle-icon"
-                          data-icon-size="medium"
-                        >
-                          <svg
-                            alt="Reproducir"
-                            aria-hidden="true"
-                            class="the-circle-icon__image"
-                          >
+                        <span class="the-card__icon | the-circle-icon" data-icon-size="medium" >
+                          <svg alt="Reproducir" aria-hidden="true" class="the-circle-icon__image" >
                             <use href="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/sprite.svg#play"></use>
                           </svg>
                         </span>
 
                         <picture class="the-card__picture">
-                          <source
-                            srcset="https://placehold.co/248x154"
-                            media="(max-width: 767px)"
-                          >
+                          <source srcset="https://placehold.co/248x154" media="(max-width: 767px)" >
 
                           <img
-                            loading="lazy"
-                            src="https://placehold.co/432x230"
-                            alt="{title}"
+                            <?php if($extra['first_block']){ ?>fetchpriority="high" loading="eager" decoding="async"<?php } else { ?> loading="lazy" <?php } ?>
+                            src="<?= $data[0]['imagen_src']; ?>"
+                            alt="<?= $data[0]['titulo']; ?>"
                             width="432"
                             height="230"
                             class="the-card__image | u-aspect-ratio"
@@ -548,9 +463,8 @@ class templateBlogHome
 
                       <div class="the-card__caption">
                         <h2 class="the-card__title">
-                          <a href="#" class="the-card__permalink">
-                            Tras días de búsqueda: Encuentran cuerpo de joven
-                            que desapareció tras salir a pescar en Los Ríos
+                          <a href="<?= $data[0]['url']; ?>" class="the-card__permalink">
+                            <?= $data[0]['titulo']; ?>
                           </a>
                         </h2>
                       </div>
@@ -558,17 +472,17 @@ class templateBlogHome
                   </div>
                 </div>
 
+                <?php array_shift($data); ?>
+
                 <div class="main-grid__item">
                   <article class="the-card">
                     <div class="the-card__media">
-                      <a href="#nacional" class="the-card__bag | the-bag"
-                        >Nacional</a
-                      >
+                      <a href="<?= $data[0]['categoria_url']; ?>" class="the-card__bag | the-bag" title="<?= $data[0]['categoria']; ?>"><?= $data[0]['categoria']; ?></a>
 
                       <img
                         loading="lazy"
-                        src="https://placehold.co/234x168"
-                        alt="{title}"
+                        src="<?= $data[0]['imagen_src']; ?>"
+                        alt="<?= $data[0]['titulo']; ?>"
                         width="234"
                         height="168"
                         class="the-card__image | u-aspect-ratio"
@@ -578,22 +492,24 @@ class templateBlogHome
 
                     <div class="the-card__caption">
                       <h2 class="the-card__title">
-                        <a href="#" class="the-card__permalink">
-                          VIDEO | Vendedor ambulante fue detenido en Lo Vásquez
-                          tras resistirse a control policial
+                        <a href="<?= $data[0]['url']; ?>" class="the-card__permalink">
+                          <?= $data[0]['titulo']; ?>
                         </a>
                       </h2>
                     </div>
                   </article>
                 </div>
 
+                <?php array_shift($data); ?>
+
                 <div class="main-grid__item">
-                  <article class="lateral-card">
+                  <?php foreach($data as $key => $value): ?>
+                  <article class="lateral-card <?php if($key > 0): ?> | all:my-start-16 <?php endif; ?>">
                     <div class="lateral-card__media">
                       <img
                         loading="lazy"
-                        src="https://placehold.co/174x125"
-                        alt="{title}"
+                        src="<?= $value['imagen_src']; ?>"
+                        alt="<?= $value['titulo']; ?>"
                         width="174"
                         height="125"
                         class="lateral-card__image | u-aspect-ratio"
@@ -603,61 +519,13 @@ class templateBlogHome
 
                     <div class="lateral-card__caption">
                       <h2 class="lateral-card__title">
-                        <a href="#" class="lateral-card__permalink">
-                          Mujer murió en medio de peregrinación hacia el
-                          Santuario de Lo Vásquez
+                        <a href="<?= $value['url']; ?>" class="lateral-card__permalink">
+                          <?= $value['titulo']; ?>
                         </a>
                       </h2>
                     </div>
                   </article>
-
-                  <article class="lateral-card | all:my-start-16">
-                    <div class="lateral-card__media">
-                      <img
-                        loading="lazy"
-                        src="https://placehold.co/174x125"
-                        alt="{title}"
-                        width="174"
-                        height="125"
-                        class="lateral-card__image | u-aspect-ratio"
-                        style="--aspect-ratio: 174/125"
-                      >
-                    </div>
-
-                    <div class="lateral-card__caption">
-                      <h2 class="lateral-card__title">
-                        <a href="#" class="lateral-card__permalink">
-                          De Coquimbo a Los Lagos: Emiten aviso por tormentas
-                          eléctricas en 8 regiones del país
-                        </a>
-                      </h2>
-                    </div>
-                  </article>
-
-                  <article class="lateral-card | all:my-start-16">
-                    <div class="lateral-card__media">
-                      <img
-                        loading="lazy"
-                        src="https://placehold.co/174x125"
-                        alt="{title}"
-                        width="174"
-                        height="125"
-                        class="lateral-card__image | u-aspect-ratio"
-                        style="--aspect-ratio: 174/125"
-                      >
-                    </div>
-
-                    <div class="lateral-card__caption">
-                      <h2 class="lateral-card__title">
-                        <a href="#" class="lateral-card__permalink">
-                          <strong class="lateral-card__mark | u-font-weight:700"
-                            >13:45
-                          </strong>“Lo único que no quiero...”: Paulina Nin
-                          rompe el silencio tras inesperado despido
-                        </a>
-                      </h2>
-                    </div>
-                  </article>
+                  <?php endforeach; ?>
                 </div>
               </div>
             </div>
@@ -845,6 +713,8 @@ class templateBlogHome
 
       // var_dump($data); die();
 
+      $extra['programas'] = true;
+
       $coun_post = count($data);
 
       ob_start();
@@ -853,133 +723,405 @@ class templateBlogHome
       <!-- bloque_3 -->
       <?php if($device=='desktop' && count($data)>0 ): ?>
 
-        <section
-          id="programas"
-          class="media-section | u-full-width | mobile:my-end-76 | desktop:my-end-56"
+        <section id="programas"
+          class="media-section | u-full-width 
+          | mobile:<?= $extra["margen_sup_mobi"]; ?>  mobile:<?= $extra["margen_inf_mobi"]; ?> | desktop:<?= $extra["margen_sup_desk"]; ?> desktop:<?= $extra["margen_inf_desk"]; ?>"
+          <?php if(!$extra['programas']): ?> style="--desktop-container-offset: 19.66rem;" <?php endif; ?>
         >
+          <?php if(!empty($extra['image_fondo_desk']) && $extra['programas']): ?>
           <img
-            src="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/programa-bg.jpg"
+            src="<?= $extra['image_fondo_desk']; ?>"
             alt="Fiebre de Baile"
             class="media-section__image"
             aria-hidden="true"
+            style="width: 100%;"
           >
+          <?php endif; ?>
 
           <div class="media-section__container | u-container">
-            <div class="media-section__wrapper | mobile:-mx-end">
-              <div
-                class="media-section__carousel | media-section-carousel | swiper | js-media-section-carousel"
-              >
-                <div class="swiper-wrapper | media-section-carousel__wrapper">
-                  <div class="swiper-slide | media-section-carousel__slide">
-                    <a href="#" class="media-section-card">
-                      <img
-                        src="https://placehold.co/232x309"
-                        alt="{title}"
-                        width="232"
-                        height="309"
-                        loading="lazy"
-                        class="media-section-card__image | u-aspect-ratio"
-                        style="--aspect-ratio: 232/309"
-                      >
-                    </a>
-                  </div>
 
-                  <div class="swiper-slide | media-section-carousel__slide">
-                    <a href="#" class="media-section-card">
-                      <img
-                        src="https://placehold.co/232x309"
-                        alt="{title}"
-                        width="232"
-                        height="309"
-                        loading="lazy"
-                        class="media-section-card__image | u-aspect-ratio"
-                        style="--aspect-ratio: 232/309"
-                      >
-                    </a>
-                  </div>
+            <!-- TITULO -->
+            <?php if ($extra["activar_titulo_bloque"] ): ?>
+              <?= $this->titulo($extra); ?>
+            <?php endif ?>
 
-                  <div class="swiper-slide | media-section-carousel__slide">
-                    <a href="#" class="media-section-card">
-                      <img
-                        src="https://placehold.co/232x309"
-                        alt="{title}"
-                        width="232"
-                        height="309"
-                        loading="lazy"
-                        class="media-section-card__image | u-aspect-ratio"
-                        style="--aspect-ratio: 232/309"
-                      >
-                    </a>
-                  </div>
+            <?php if($extra['programas']): ?>
+              <div class="media-section__wrapper | mobile:-mx-end">
+                <div class="media-section__carousel | media-section-carousel | swiper | js-media-section-carousel">
+                  <div class="swiper-wrapper | media-section-carousel__wrapper">
+                    <div class="swiper-slide | media-section-carousel__slide">
+                      <a href="#" class="media-section-card">
+                        <img
+                          src="https://placehold.co/232x309"
+                          alt="{title}"
+                          width="232"
+                          height="309"
+                          loading="lazy"
+                          class="media-section-card__image | u-aspect-ratio"
+                          style="--aspect-ratio: 232/309"
+                        >
+                      </a>
+                    </div>
 
-                  <div class="swiper-slide | media-section-carousel__slide">
-                    <a href="#" class="media-section-card">
-                      <img
-                        src="https://placehold.co/232x309"
-                        alt="{title}"
-                        width="232"
-                        height="309"
-                        loading="lazy"
-                        class="media-section-card__image | u-aspect-ratio"
-                        style="--aspect-ratio: 232/309"
-                      >
-                    </a>
-                  </div>
+                    <div class="swiper-slide | media-section-carousel__slide">
+                      <a href="#" class="media-section-card">
+                        <img
+                          src="https://placehold.co/232x309"
+                          alt="{title}"
+                          width="232"
+                          height="309"
+                          loading="lazy"
+                          class="media-section-card__image | u-aspect-ratio"
+                          style="--aspect-ratio: 232/309"
+                        >
+                      </a>
+                    </div>
 
-                  <div class="swiper-slide | media-section-carousel__slide">
-                    <a href="#" class="media-section-card">
-                      <img
-                        src="https://placehold.co/232x309"
-                        alt="{title}"
-                        width="232"
-                        height="309"
-                        loading="lazy"
-                        class="media-section-card__image | u-aspect-ratio"
-                        style="--aspect-ratio: 232/309"
-                      >
-                    </a>
-                  </div>
+                    <div class="swiper-slide | media-section-carousel__slide">
+                      <a href="#" class="media-section-card">
+                        <img
+                          src="https://placehold.co/232x309"
+                          alt="{title}"
+                          width="232"
+                          height="309"
+                          loading="lazy"
+                          class="media-section-card__image | u-aspect-ratio"
+                          style="--aspect-ratio: 232/309"
+                        >
+                      </a>
+                    </div>
 
-                  <div class="swiper-slide | media-section-carousel__slide">
-                    <a href="#" class="media-section-card">
-                      <img
-                        src="https://placehold.co/232x309"
-                        alt="{title}"
-                        width="232"
-                        height="309"
-                        loading="lazy"
-                        class="media-section-card__image | u-aspect-ratio"
-                        style="--aspect-ratio: 232/309"
-                      >
-                    </a>
+                    <div class="swiper-slide | media-section-carousel__slide">
+                      <a href="#" class="media-section-card">
+                        <img
+                          src="https://placehold.co/232x309"
+                          alt="{title}"
+                          width="232"
+                          height="309"
+                          loading="lazy"
+                          class="media-section-card__image | u-aspect-ratio"
+                          style="--aspect-ratio: 232/309"
+                        >
+                      </a>
+                    </div>
+
+                    <div class="swiper-slide | media-section-carousel__slide">
+                      <a href="#" class="media-section-card">
+                        <img
+                          src="https://placehold.co/232x309"
+                          alt="{title}"
+                          width="232"
+                          height="309"
+                          loading="lazy"
+                          class="media-section-card__image | u-aspect-ratio"
+                          style="--aspect-ratio: 232/309"
+                        >
+                      </a>
+                    </div>
+
+                    <div class="swiper-slide | media-section-carousel__slide">
+                      <a href="#" class="media-section-card">
+                        <img
+                          src="https://placehold.co/232x309"
+                          alt="{title}"
+                          width="232"
+                          height="309"
+                          loading="lazy"
+                          class="media-section-card__image | u-aspect-ratio"
+                          style="--aspect-ratio: 232/309"
+                        >
+                      </a>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div
-                class="media-section-carousel__button media-section-carousel__prev | swiper-button-prev"
-              >
-                <svg
-                  alt="Anterior"
-                  aria-hidden="true"
-                  class="media-section-carousel__icon"
+                <div
+                  class="media-section-carousel__button media-section-carousel__prev | swiper-button-prev"
                 >
-                  <use href="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/sprite.svg#prev"></use>
-                </svg>
-              </div>
+                  <svg
+                    alt="Anterior"
+                    aria-hidden="true"
+                    class="media-section-carousel__icon"
+                  >
+                    <use href="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/sprite.svg#prev"></use>
+                  </svg>
+                </div>
 
-              <div
-                class="media-section-carousel__button media-section-carousel__next | swiper-button-next"
-              >
-                <svg
-                  alt="Siguiente"
-                  aria-hidden="true"
-                  class="media-section-carousel__icon"
+                <div
+                  class="media-section-carousel__button media-section-carousel__next | swiper-button-next"
                 >
-                  <use href="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/sprite.svg#next"></use>
-                </svg>
+                  <svg
+                    alt="Siguiente"
+                    aria-hidden="true"
+                    class="media-section-carousel__icon"
+                  >
+                    <use href="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/sprite.svg#next"></use>
+                  </svg>
+                </div>
               </div>
-            </div>
+            <?php else: ?>
+              <div class="main-section__body | mobile:-mx-end">
+                <div class="main-carousel">
+                  <div
+                    class="main-carousel__el | swiper | media-carousel | js-media-carousel"
+                  >
+                    <div class="main-carousel__wrapper | swiper-wrapper">
+                      <div class="main-carousel__slide | swiper-slide">
+                        <article class="media-carousel__card | media-carousel-card">
+                          <div class="media-carousel-card__wrapper">
+                            <span
+                              class="media-carousel-card__icon | the-circle-icon"
+                            >
+                              <svg
+                                alt="Reproducir"
+                                aria-hidden="true"
+                                class="the-circle-icon__image"
+                              >
+                                <use href="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/sprite.svg#play"></use>
+                              </svg>
+                            </span>
+
+                            <img
+                              src="https://placehold.co/235x309"
+                              alt="{title}"
+                              width="235"
+                              height="309"
+                              loading="lazy"
+                              class="media-carousel-card__image | u-aspect-ratio"
+                              style="--aspect-ratio: 235/309"
+                            >
+                          </div>
+
+                          <div class="media-carousel-card__caption">
+                            <h3 class="media-carousel-card__title">
+                              <a href="#" class="media-carousel-card__permalink">
+                                Influencer transmitió en vivo su propio accidente de
+                                tránsito: Video es viral
+                              </a>
+                            </h3>
+                          </div>
+                        </article>
+                      </div>
+
+                      <div class="main-carousel__slide | swiper-slide">
+                        <article class="media-carousel__card | media-carousel-card">
+                          <div class="media-carousel-card__wrapper">
+                            <span
+                              class="media-carousel-card__icon | the-circle-icon"
+                            >
+                              <svg
+                                alt="Reproducir"
+                                aria-hidden="true"
+                                class="the-circle-icon__image"
+                              >
+                                <use href="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/sprite.svg#play"></use>
+                              </svg>
+                            </span>
+
+                            <img
+                              src="https://placehold.co/235x309"
+                              alt="{title}"
+                              width="235"
+                              height="309"
+                              loading="lazy"
+                              class="media-carousel-card__image | u-aspect-ratio"
+                              style="--aspect-ratio: 235/309"
+                            >
+                          </div>
+
+                          <div class="media-carousel-card__caption">
+                            <h3 class="media-carousel-card__title">
+                              <a href="#" class="media-carousel-card__permalink">
+                                “¿Acaso esto es legal?”: Ciudadana rusa confesó a
+                                qué no se acostumbra tras un año viviendo en Chile
+                              </a>
+                            </h3>
+                          </div>
+                        </article>
+                      </div>
+
+                      <div class="main-carousel__slide | swiper-slide">
+                        <article class="media-carousel__card | media-carousel-card">
+                          <div class="media-carousel-card__wrapper">
+                            <span
+                              class="media-carousel-card__icon | the-circle-icon"
+                            >
+                              <svg
+                                alt="Reproducir"
+                                aria-hidden="true"
+                                class="the-circle-icon__image"
+                              >
+                                <use href="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/sprite.svg#play"></use>
+                              </svg>
+                            </span>
+
+                            <img
+                              src="https://placehold.co/235x309"
+                              alt="{title}"
+                              width="235"
+                              height="309"
+                              loading="lazy"
+                              class="media-carousel-card__image | u-aspect-ratio"
+                              style="--aspect-ratio: 235/309"
+                            >
+                          </div>
+
+                          <div class="media-carousel-card__caption">
+                            <h3 class="media-carousel-card__title">
+                              <a href="#" class="media-carousel-card__permalink">
+                                “Era un aire premium”: Joven se hizo VIRAL con broma
+                                a su papá por "cobro extra" en bencinera
+                              </a>
+                            </h3>
+                          </div>
+                        </article>
+                      </div>
+
+                      <div class="main-carousel__slide | swiper-slide">
+                        <article class="media-carousel__card | media-carousel-card">
+                          <div class="media-carousel-card__wrapper">
+                            <span
+                              class="media-carousel-card__icon | the-circle-icon"
+                            >
+                              <svg
+                                alt="Reproducir"
+                                aria-hidden="true"
+                                class="the-circle-icon__image"
+                              >
+                                <use href="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/sprite.svg#play"></use>
+                              </svg>
+                            </span>
+
+                            <img
+                              src="https://placehold.co/235x309"
+                              alt="{title}"
+                              width="235"
+                              height="309"
+                              loading="lazy"
+                              class="media-carousel-card__image | u-aspect-ratio"
+                              style="--aspect-ratio: 235/309"
+                            >
+                          </div>
+
+                          <div class="media-carousel-card__caption">
+                            <h3 class="media-carousel-card__title">
+                              <a href="#" class="media-carousel-card__permalink">
+                                Supuesto avistamiento de 'OVNI' en Valle del Limarí
+                                da la vuelta al mundo y desata intenso debate en
+                                redes
+                              </a>
+                            </h3>
+                          </div>
+                        </article>
+                      </div>
+
+                      <div class="main-carousel__slide | swiper-slide">
+                        <article class="media-carousel__card | media-carousel-card">
+                          <div class="media-carousel-card__wrapper">
+                            <span
+                              class="media-carousel-card__icon | the-circle-icon"
+                            >
+                              <svg
+                                alt="Reproducir"
+                                aria-hidden="true"
+                                class="the-circle-icon__image"
+                              >
+                                <use href="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/sprite.svg#play"></use>
+                              </svg>
+                            </span>
+
+                            <img
+                              src="https://placehold.co/235x309"
+                              alt="{title}"
+                              width="235"
+                              height="309"
+                              loading="lazy"
+                              class="media-carousel-card__image | u-aspect-ratio"
+                              style="--aspect-ratio: 235/309"
+                            >
+                          </div>
+
+                          <div class="media-carousel-card__caption">
+                            <h3 class="media-carousel-card__title">
+                              <a href="#" class="media-carousel-card__permalink">
+                                Ibai Llanos relató su bochornosa emergencia en hotel
+                                de Santiago: “Me siento muy avergonzado”
+                              </a>
+                            </h3>
+                          </div>
+                        </article>
+                      </div>
+
+                      <div class="main-carousel__slide | swiper-slide">
+                        <article class="media-carousel__card | media-carousel-card">
+                          <div class="media-carousel-card__wrapper">
+                            <span
+                              class="media-carousel-card__icon | the-circle-icon"
+                            >
+                              <svg
+                                alt="Reproducir"
+                                aria-hidden="true"
+                                class="the-circle-icon__image"
+                              >
+                                <use href="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/sprite.svg#play"></use>
+                              </svg>
+                            </span>
+
+                            <img
+                              src="https://placehold.co/235x309"
+                              alt="{title}"
+                              width="235"
+                              height="309"
+                              loading="lazy"
+                              class="media-carousel-card__image | u-aspect-ratio"
+                              style="--aspect-ratio: 235/309"
+                            >
+                          </div>
+
+                          <div class="media-carousel-card__caption">
+                            <h3 class="media-carousel-card__title">
+                              <a href="#" class="media-carousel-card__permalink">
+                                Influencer transmitió en vivo su propio accidente de
+                                tránsito: Video es viral
+                              </a>
+                            </h3>
+                          </div>
+                        </article>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    class="media-carousel__button media-carousel__prev | swiper-button-prev"
+                  >
+                    <span class="media-carousel__icon">
+                      <svg
+                        alt="Anterior"
+                        aria-hidden="true"
+                        class="media-section-carousel__icon"
+                      >
+                        <use href="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/sprite.svg#prev"></use>
+                      </svg>
+                    </span></div
+                  >
+
+                  <div
+                    class="media-carousel__button media-carousel__next | swiper-button-next"
+                  >
+                    <span class="media-carousel__icon">
+                      <svg
+                        alt="Siguiente"
+                        aria-hidden="true"
+                        class="media-section-carousel__icon"
+                      >
+                        <use href="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/sprite.svg#next"></use>
+                      </svg>
+                    </span></div
+                  >
+                </div>
+              </div>
+            <?php endif; ?>
+
           </div>
         </section>
 
@@ -1053,6 +1195,8 @@ class templateBlogHome
 
       $coun_post = count($data);
 
+      // $extra['reverse'] = true;
+
       ob_start();
 
       ?>
@@ -1061,58 +1205,37 @@ class templateBlogHome
 
         <section
           id="deportes"
-          class="main-section | u-bg u-full-width | mobile:py-start-20 mobile:py-end-48 mobile:my-end-32 | desktop:py-start-40 desktop:py-end-84 desktop:my-end-48"
-          style="--color-bg: var(--color-deportes-100);"
+          class="main-section | u-bg <?= $extra['ultra_width']; ?> | mobile:py-start-20 mobile:py-end-48 mobile:my-end-32 | desktop:py-start-40 desktop:py-end-84 
+          | mobile:<?= $extra["margen_sup_mobi"]; ?>  mobile:<?= $extra["margen_inf_mobi"]; ?> | desktop:<?= $extra["margen_sup_desk"]; ?> desktop:<?= $extra["margen_inf_desk"]; ?> "
+          style="--color-bg: <?= $extra['color_fondo']; ?>; --color-fg: <?= $extra['color_texto']; ?>;"
         >
           <div class="main-section__container | u-container">
-            <header
-              class="main-section__header | mobile:my-end-20 | desktop:px-start-8 desktop:my-end-40"
-            >
-              <svg
-                alt="CHV Deportes"
-                aria-hidden="true"
-                class="main-section__icon | u-img"
-                height="65"
-                style="--mobile-width: 11.875rem; --desktop-width: 17.6875rem;"
-                width="283"
-              >
-                <use href="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/sprite.svg#deportes"></use>
-              </svg>
-            </header>
+
+            <!-- TITULO -->
+            <?php if ($extra["activar_titulo_bloque"] ): ?>
+              <?= $this->titulo($extra); ?>
+            <?php endif ?>
 
             <div class="main-section__body | mobile:-mx-end">
-              <div class="main-grid | x-scroll" data-template="4-columns-a">
-                <div class="main-grid__item">
-                  <div
-                    class="the-box"
-                    style="--main-color-bg: var(--color-deportes-200);"
-                    data-mobile-size="smaller"
-                  >
+              <div class="main-grid | x-scroll" data-template="4-columns-a" <?php if($extra['reverse']): ?> style="direction: rtl;" <?php endif; ?>>
+
+                <div class="main-grid__item" <?php if($extra['reverse']): ?> style="direction: ltr;" <?php endif; ?>>
+                  <div class="the-box" style="--main-color-bg: <?= $extra['color_box_post']; ?>;" data-mobile-size="smaller" >
                     <article class="the-card">
                       <div class="the-card__media">
-                        <span
-                          class="the-card__icon | the-circle-icon"
-                          data-icon-size="medium"
-                        >
-                          <svg
-                            alt="Reproducir"
-                            aria-hidden="true"
-                            class="the-circle-icon__image"
-                          >
+                        <span class="the-card__icon | the-circle-icon" data-icon-size="medium" >
+                          <svg alt="Reproducir" aria-hidden="true" class="the-circle-icon__image" >
                             <use href="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/sprite.svg#play"></use>
                           </svg>
                         </span>
 
                         <picture class="the-card__picture">
-                          <source
-                            srcset="https://placehold.co/247x155"
-                            media="(max-width: 767px)"
-                          >
+                          <source srcset="https://placehold.co/247x155" media="(max-width: 767px)" >
 
                           <img
-                            loading="lazy"
-                            src="https://placehold.co/432x230"
-                            alt="{title}"
+                            <?php if($extra['first_block']){ ?>fetchpriority="high" loading="eager" decoding="async"<?php } else { ?> loading="lazy" <?php } ?>
+                            src="<?= $data[0]['imagen_src'] ?>"
+                            alt="<?= $data[0]['titulo'] ?>"
                             width="432"
                             height="230"
                             class="the-card__image | u-aspect-ratio"
@@ -1123,9 +1246,8 @@ class templateBlogHome
 
                       <div class="the-card__caption">
                         <h2 class="the-card__title">
-                          <a href="#" class="the-card__permalink">
-                            Con récord de medallas: Así le fue al Team Chile en
-                            los Juegos Bolivarianos 2025
+                          <a href="<?= $data[0]['url'] ?>" class="the-card__permalink">
+                            <?= $data[0]['titulo'] ?>
                           </a>
                         </h2>
                       </div>
@@ -1133,22 +1255,19 @@ class templateBlogHome
                   </div>
                 </div>
 
-                <div class="main-grid__item">
-                  <article
-                    class="the-card | mobile:my-start-16"
-                    data-type="light"
-                  >
+                <?php array_shift($data); ?>
+
+                <?php foreach($data as $key => $value): ?>
+                <div class="main-grid__item" <?php if($extra['reverse']): ?> style="direction: ltr;" <?php endif; ?>>
+                  <article class="the-card | mobile:my-start-16" data-type="light" >
                     <div class="the-card__media">
                       <picture class="the-card__picture">
-                        <source
-                          srcset="https://placehold.co/276x155"
-                          media="(max-width: 767px)"
-                        >
+                        <source srcset="https://placehold.co/276x155" media="(max-width: 767px)" >
 
                         <img
                           loading="lazy"
-                          src="https://placehold.co/234x168"
-                          alt="{title}"
+                          src="<?= $value['imagen_src']; ?>"
+                          alt="<?= $value['titulo']; ?>"
                           width="234"
                           height="168"
                           class="the-card__image | u-aspect-ratio"
@@ -1159,85 +1278,15 @@ class templateBlogHome
 
                     <div class="the-card__caption">
                       <h2 class="the-card__title">
-                        <a href="#" class="the-card__permalink">
-                          Arturo Vidal disparó con todo tras fracaso de Colo
-                          Colo masculino: "El equipo está siempre en el aire"
+                        <a href="<?= $value['url']; ?>" class="the-card__permalink">
+                          <?= $value['titulo']; ?>
                         </a>
                       </h2>
                     </div>
                   </article>
                 </div>
+                <?php endforeach; ?>
 
-                <div class="main-grid__item">
-                  <article
-                    class="the-card | mobile:my-start-16"
-                    data-type="light"
-                  >
-                    <div class="the-card__media">
-                      <picture class="the-card__picture">
-                        <source
-                          srcset="https://placehold.co/276x155"
-                          media="(max-width: 767px)"
-                        >
-
-                        <img
-                          loading="lazy"
-                          src="https://placehold.co/234x168"
-                          alt="{title}"
-                          width="234"
-                          height="168"
-                          class="the-card__image | u-aspect-ratio"
-                          style="--mobile-aspect-ratio: 276/155; --desktop-aspect-ratio: 234/168;"
-                        >
-                      </picture>
-                    </div>
-
-                    <div class="the-card__caption">
-                      <h2 class="the-card__title">
-                        <a href="#" class="the-card__permalink">
-                          ¡Gloria al León de Collao! Deportes Concepción le ganó
-                          a Cobreloa y vuelve a Primera después de 17 años
-                        </a>
-                      </h2>
-                    </div>
-                  </article>
-                </div>
-
-                <div class="main-grid__item">
-                  <article
-                    class="the-card | mobile:my-start-16"
-                    data-type="light"
-                  >
-                    <div class="the-card__media">
-                      <picture class="the-card__picture">
-                        <source
-                          srcset="https://placehold.co/276x155"
-                          media="(max-width: 767px)"
-                        >
-
-                        <img
-                          loading="lazy"
-                          src="https://placehold.co/234x168"
-                          alt="{title}"
-                          width="234"
-                          height="168"
-                          class="the-card__image | u-aspect-ratio"
-                          style="--mobile-aspect-ratio: 276/155; --desktop-aspect-ratio: 234/168;"
-                        >
-                      </picture>
-                    </div>
-
-                    <div class="the-card__caption">
-                      <h2 class="the-card__title">
-                        <a href="#" class="the-card__permalink">
-                          “No estamos contentos”: Clark lamenta final del
-                          campeonato con la U cuarta y sin cupo a la
-                          Libertadores
-                        </a>
-                      </h2>
-                    </div>
-                  </article>
-                </div>
               </div>
             </div>
           </div>
@@ -1327,155 +1376,88 @@ class templateBlogHome
 
         <section
           id="admision-escolar"
-          class="main-section the-box | mobile:my-end-120 | desktop:my-end-120 | mobile:-mx-end"
+          class="main-section the-box | <?= $extra['ultra_width']; ?> | mobile:-mx-end
+          | mobile:<?= $extra["margen_sup_mobi"]; ?>  mobile:<?= $extra["margen_inf_mobi"]; ?> | desktop:<?= $extra["margen_sup_desk"]; ?> desktop:<?= $extra["margen_inf_desk"]; ?>"
           data-mobile-border-end-radius="disabled"
-          style="--main-color-bg: hsl(0 0% 93%);"
+          style="--main-color-bg: <?= $extra['color_fondo']; ?>; --main-color-fg: <?= $extra['color_texto']; ?>; <?php if(!empty($extra['ultra_width'])): ?> border-radius: 0; <?php endif; ?> "
         >
-          <div class="the-box__header | all:my-end-12 | desktop:hide">
-            <img
-              src="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/admision-escolar@mobile.png"
-              alt="Admisión Escolar"
-              class="special-header__image | u-img"
-              width="140"
-              height="97.8"
-              style="--width: 8.75rem;"
-            >
-          </div>
 
-          <div
-            class="row | x-scroll | mobile:-mx-end"
-            style="--item-size: 18.5625rem;"
-          >
-            <div class="col-md-3 | mobile:hide">
-              <div class="special-header | all:py-start-28">
-                <img
-                  src="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/admision-escolar.png"
-                  alt="Admisión Escolar"
-                  class="special-header__image | u-img | all:my-end-8"
-                  width="140"
-                  height="140"
-                  style="--width: 8.75rem;"
-                >
+          <!-- TITULO -->
+          <?php if ($extra["activar_titulo_bloque"] ): ?>
+            <?= $this->titulo($extra); ?>
+          <?php endif ?>
 
-                <a
-                  href="#"
-                  class="special-header__button | the-button"
-                  data-type="dark"
-                  >Ver especial</a
-                >
-              </div>
+          <div class="main-section__container | u-container" style="padding-inline: 0;">
+            <div class="the-box__header | all:my-end-12 | desktop:hide">
+              <img
+                src="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/admision-escolar@mobile.png"
+                alt="Admisión Escolar"
+                class="special-header__image | u-img"
+                width="140"
+                height="97.8"
+                style="--width: 8.75rem;"
+              >
             </div>
 
-            <article
-              class="the-card | col-md-3"
-              data-bg="true"
-              data-type="light"
-            >
-              <div class="the-card__media">
-                <picture class="the-card__picture">
-                  <source
-                    srcset="https://placehold.co/267x160"
-                    media="(max-width: 767px)"
-                  >
-
+            <div class="row | x-scroll | mobile:-mx-end" style="--item-size: 18.5625rem;" >
+              <div class="col-md-3 | mobile:hide">
+                <div class="special-header | all:py-start-28">
                   <img
-                    loading="lazy"
-                    src="https://placehold.co/234x168"
-                    alt="{title}"
-                    width="234"
-                    height="168"
-                    class="the-card__image | u-aspect-ratio"
-                    style="--mobile-aspect-ratio: 267/160; --desktop-aspect-ratio: 234/168;"
-                  >
-                </picture>
-              </div>
-
-              <div class="the-card__caption">
-                <h2 class="the-card__title">
-                  <a href="#" class="the-card__permalink">
-                    ¿Quién es Joesley Batista? El empresario que media entre
-                    EEUU y Venezuela
-                  </a>
-                </h2>
-              </div>
-            </article>
-
-            <article
-              class="the-card | col-md-3"
-              data-bg="true"
-              data-type="light"
-            >
-              <div class="the-card__media">
-                <picture class="the-card__picture">
-                  <source
-                    srcset="https://placehold.co/267x160"
-                    media="(max-width: 767px)"
+                    src="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/admision-escolar.png"
+                    alt="Admisión Escolar"
+                    class="special-header__image | u-img | all:my-end-8"
+                    width="140"
+                    height="140"
+                    style="--width: 8.75rem;"
                   >
 
-                  <img
-                    loading="lazy"
-                    src="https://placehold.co/234x168"
-                    alt="{title}"
-                    width="234"
-                    height="168"
-                    class="the-card__image | u-aspect-ratio"
-                    style="--mobile-aspect-ratio: 267/160; --desktop-aspect-ratio: 234/168;"
+                  <a
+                    href="#"
+                    class="special-header__button | the-button"
+                    data-type="dark"
+                    >Ver especial</a
                   >
-                </picture>
+                </div>
               </div>
 
-              <div class="the-card__caption">
-                <h2 class="the-card__title">
-                  <a href="#" class="the-card__permalink">
-                    Tenso y dramático momento en aeropuerto: Videos muestran
-                    momento en que incendio obliga a suspender vuelo de LATAM
-                  </a>
-                </h2>
-              </div>
-            </article>
+              <?php foreach($data as $key => $value): ?>
+              <article class="the-card | col-md-3" data-bg="true" data-type="light" style="--main-color-bg: <?= $extra['color_box_post']; ?>;">
+                <div class="the-card__media">
+                  <picture class="the-card__picture">
+                    <source srcset="https://placehold.co/267x160" media="(max-width: 767px)" >
 
-            <article
-              class="the-card | col-md-3"
-              data-bg="true"
-              data-type="light"
-            >
-              <div class="the-card__media">
-                <picture class="the-card__picture">
-                  <source
-                    srcset="https://placehold.co/267x160"
-                    media="(max-width: 767px)"
-                  >
+                    <img
+                      <?php if($extra['first_block'] && $key == 0){ ?>fetchpriority="high" loading="eager" decoding="async"<?php } else { ?> loading="lazy" <?php } ?>
+                      src="<?= $value['imagen_src']; ?>"
+                      alt="<?= $value['titulo']; ?>"
+                      width="234"
+                      height="168"
+                      class="the-card__image | u-aspect-ratio"
+                      style="--mobile-aspect-ratio: 267/160; --desktop-aspect-ratio: 234/168;"
+                    >
+                  </picture>
+                </div>
 
-                  <img
-                    loading="lazy"
-                    src="https://placehold.co/234x168"
-                    alt="{title}"
-                    width="234"
-                    height="168"
-                    class="the-card__image | u-aspect-ratio"
-                    style="--mobile-aspect-ratio: 267/160; --desktop-aspect-ratio: 234/168;"
-                  >
-                </picture>
-              </div>
+                <div class="the-card__caption">
+                  <h2 class="the-card__title">
+                    <a href="<?= $value['url']; ?>" class="the-card__permalink">
+                      <?= $value['titulo']; ?>
+                    </a>
+                  </h2>
+                </div>
+              </article>
+              <?php endforeach; ?>
 
-              <div class="the-card__caption">
-                <h2 class="the-card__title">
-                  <a href="#" class="the-card__permalink">
-                    ¿Quién es Fernando Carrillo? El famoso actor que defendió a
-                    Nicolás Maduro en Contigo en la Mañana
-                  </a>
-                </h2>
-              </div>
-            </article>
-          </div>
+            </div>
 
-          <div class="the-box__footer | all:my-start-24 | desktop:hide">
-            <a
-              href="#"
-              class="special-header__button | the-button"
-              data-type="dark"
-              >Ver especial</a
-            >
+            <div class="the-box__footer | all:my-start-24 | desktop:hide">
+              <a
+                href="#"
+                class="special-header__button | the-button"
+                data-type="dark"
+                >Ver especial</a
+              >
+            </div>
           </div>
         </section>
 
@@ -1570,101 +1552,58 @@ class templateBlogHome
       <!-- bloque_6 -->
       <?php if($device=='desktop' && count($data)>0 ): ?>
 
-        <section
-          id="principal"
-          class="main-section | main-grid | mobile:my-start-32 mobile:my-end-32 | desktop:my-start-20 desktop:my-end-40"
-          data-template="principal"
+        <section id="principal"
+          class="main-section | mobile:<?= $extra["margen_sup_mobi"]; ?>  mobile:<?= $extra["margen_inf_mobi"]; ?> | desktop:<?= $extra["margen_sup_desk"]; ?> desktop:<?= $extra["margen_inf_desk"]; ?>"
         >
-          <article class="main-grid__item | overlay-card" data-size="bigger">
-            <a href="#caida-de-maduro" class="overlay-card__category | the-tag">
-              Caída de Maduro
-            </a>
+        
+          <!-- TITULO -->
+          <?php if ($extra["activar_titulo_bloque"] ): ?>
+            <?= $this->titulo($extra); ?>
+          <?php endif ?>
 
-            <picture class="overlay-card__picture">
-              <source
-                srcset="https://placehold.co/350x377"
-                media="(max-width: 767px)"
-              >
-              <img
-                loading="lazy"
-                src="https://placehold.co/757x468"
-                alt="{title}"
-                width="757"
-                height="468"
-                class="overlay-card__image | u-aspect-ratio"
-                style="--mobile-aspect-ratio: 350/377; --desktop-aspect-ratio: 757/468;"
-              >
-            </picture>
+          <div class="main-grid" data-template="principal">
+            <?php foreach($data as $key => $value): ?>
+            <article class="main-grid__item | overlay-card" style="--main-color-fg: <?= $extra['color_texto']; ?>;" <?php if($key == 0): ?> data-size="bigger" <?php endif; ?>>
 
-            <div class="overlay-card__caption">
-              <a href="#" class="overlay-card__bag | the-bag">International</a>
+              <?php if($key == 0): ?>
+              <a href="#caida-de-maduro" class="overlay-card__category | the-tag">
+                Caída de Maduro
+              </a>
+              <?php endif; ?>
 
-              <h1 class="overlay-card__title">
-                <a href="#" class="overlay-card__permalink">
-                  Armada venezolana respalda a Maduro y exige su liberación:
-                  “Está secuestrado“
-                </a>
-              </h1>
-            </div>
-          </article>
+              <picture class="overlay-card__picture">
+                <source
+                  srcset="https://placehold.co/350x377"
+                  media="(max-width: 767px)"
+                >
+                <img
+                  <?php if($extra['first_block'] && $key == 0){ ?>fetchpriority="high" loading="eager" decoding="async"<?php } else { ?> loading="lazy" <?php } ?>
+                  src="<?= $value['imagen_src'] ?>"
+                  alt="<?= $value['titulo'] ?>"
+                  width="757"
+                  height="468"
+                  class="overlay-card__image | u-aspect-ratio"
+                  <?php if($key == 0): ?>
+                    style="--mobile-aspect-ratio: 350/377; --desktop-aspect-ratio: 757/468;"
+                  <?php else: ?>
+                    style="--mobile-aspect-ratio: 350/206; --desktop-aspect-ratio: 232/468;"
+                  <?php endif; ?>
+                >
+              </picture>
 
-          <article class="main-grid__item | overlay-card">
-            <picture class="overlay-card__picture">
-              <source
-                srcset="https://placehold.co/350x206"
-                media="(max-width: 767px)"
-              >
-              <img
-                loading="lazy"
-                src="https://placehold.co/232x468"
-                alt="{title}"
-                width="232"
-                height="468"
-                class="overlay-card__image | u-aspect-ratio"
-                style="--mobile-aspect-ratio: 350/206; --desktop-aspect-ratio: 232/468;"
-              >
-            </picture>
+              <div class="overlay-card__caption" <?php if($extra['color_box_post']): ?> style="--caption-color-bg: linear-gradient(180deg, hsl(0 0% 0% / 0%) 0%, <?= $extra['color_box_post']; ?> 100%);" <?php endif; ?> >
+                <a href="<?= $value['categoria_url'] ?>" class="overlay-card__bag | the-bag"><?= $value['categoria'] ?></a>
 
-            <div class="overlay-card__caption">
-              <a href="#" class="overlay-card__bag | the-bag">International</a>
+                <h1 class="overlay-card__title">
+                  <a href="<?= $value['url'] ?>" class="overlay-card__permalink">
+                    <?= $value['titulo'] ?>
+                  </a>
+                </h1>
+              </div>
+            </article>
+            <?php endforeach; ?>
+          </div>
 
-              <h1 class="overlay-card__title">
-                <a href="#" class="overlay-card__permalink">
-                  China pide a Estados Unidos la liberación inmediata de Nicolás
-                  Maduro y su esposa
-                </a>
-              </h1>
-            </div>
-          </article>
-
-          <article class="main-grid__item | overlay-card">
-            <picture class="overlay-card__picture">
-              <source
-                srcset="https://placehold.co/350x206"
-                media="(max-width: 767px)"
-              >
-              <img
-                loading="lazy"
-                src="https://placehold.co/232x468"
-                alt="{title}"
-                width="232"
-                height="468"
-                class="overlay-card__image | u-aspect-ratio"
-                style="--mobile-aspect-ratio: 350/206; --desktop-aspect-ratio: 232/468;"
-              >
-            </picture>
-
-            <div class="overlay-card__caption">
-              <a href="#" class="overlay-card__bag | the-bag">International</a>
-
-              <h1 class="overlay-card__title">
-                <a href="#" class="overlay-card__permalink">
-                  Fuente anónima del NYT revela cifra de muertos que habría
-                  dejado ataque de EEUU en Venezuela
-                </a>
-              </h1>
-            </div>
-          </article>
         </section>
 
       <?php elseif($device=='mobile' && count($data)>0 ): ?>
@@ -1725,34 +1664,28 @@ class templateBlogHome
 
         <section
           id="deportes"
-          class="main-section | u-bg u-full-width | desktop:py-start-40 desktop:py-end-76 desktop:my-end-48 | mobile:hide"
-          style="--color-bg: var(--color-highlight-100);"
+          class="main-section | u-bg <?= $extra['ultra_width']; ?> | desktop:py-start-40 desktop:py-end-76 | mobile:hide
+          | mobile:<?= $extra["margen_sup_mobi"]; ?>  mobile:<?= $extra["margen_inf_mobi"]; ?> | desktop:<?= $extra["margen_sup_desk"]; ?> desktop:<?= $extra["margen_inf_desk"]; ?>"
+          style="--color-bg: <?= $extra['color_fondo']; ?>; --color-fg: <?= $extra['color_texto']; ?>"
         >
           <div class="main-section__container | u-container">
-            <header
-              class="main-section__header | mobile:my-end-16 | desktop:my-end-16"
-            >
-              <h2 class="main-section__title | the-title" data-color="tertiary">
-                La Roja
-              </h2>
-            </header>
+
+            <!-- TITULO -->
+            <?php if ($extra["activar_titulo_bloque"] ): ?>
+              <?= $this->titulo($extra); ?>
+            <?php endif ?>
 
             <div class="main-section__body">
+
               <div class="main-grid | all:my-end-68">
                 <div class="main-grid__content">
-                  <article
-                    class="main-grid__item | overlay-card"
-                    data-size="highlight"
-                  >
+                  <article class="main-grid__item | overlay-card" data-size="highlight" <?php if(!empty($extra['color_texto'])): ?> style="--main-color-fg: <?= $extra['color_texto']; ?>;" <?php endif; ?>>
                     <picture class="overlay-card__picture">
-                      <source
-                        srcset="https://placehold.co/350x377"
-                        media="(max-width: 767px)"
-                      >
+                      <source srcset="https://placehold.co/350x377" media="(max-width: 767px)" >
                       <img
-                        loading="lazy"
-                        src="https://placehold.co/741x420"
-                        alt="{title}"
+                        <?php if($extra['first_block']){ ?>fetchpriority="high" loading="eager" decoding="async"<?php } else { ?> loading="lazy" <?php } ?>
+                        src="<?= $data[0]['imagen_src']; ?>"
+                        alt="<?= $data[0]['titulo']; ?>"
                         width="741"
                         height="420"
                         class="overlay-card__image | u-aspect-ratio"
@@ -1762,43 +1695,33 @@ class templateBlogHome
 
                     <div class="overlay-card__caption">
                       <h1 class="overlay-card__title">
-                        <a href="#" class="overlay-card__permalink">
-                          “Nos asustó harto”: Hija de Nelson Acosta entregó
-                          detalles de su reciente hospitalización
+                        <a href="<?= $data[0]['url']; ?>" class="overlay-card__permalink">
+                          <?= $data[0]['titulo']; ?>
                         </a>
                       </h1>
                     </div>
                   </article>
                 </div>
 
+                <?php array_shift($data); ?>
+
                 <div class="main-grid__aside">
-                  <div
-                    class="the-box"
-                    data-mobile-size="smaller"
-                    style="--main-color-bg: var(--color-deportes-200);"
-                  >
+                  <div class="the-box" data-mobile-size="smaller" style="--main-color-bg: <?= $extra['color_box_post']; ?>;" >
                     <article class="the-card">
                       <div class="the-card__media">
                         <span class="the-card__icon | the-circle-icon">
-                          <svg
-                            alt="Reproducir"
-                            aria-hidden="true"
-                            class="the-circle-icon__image"
-                          >
+                          <svg alt="Reproducir" aria-hidden="true" class="the-circle-icon__image" >
                             <use href="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/sprite.svg#play"></use>
                           </svg>
                         </span>
 
                         <picture class="the-card__picture">
-                          <source
-                            srcset="https://placehold.co/315x192"
-                            media="(max-width: 767px)"
-                          >
+                          <source srcset="https://placehold.co/315x192" media="(max-width: 767px)">
 
                           <img
                             loading="lazy"
-                            src="https://placehold.co/435x230"
-                            alt="{title}"
+                            src="<?= $data[0]['imagen_src']; ?>"
+                            alt="<?= $data[0]['titulo']; ?>"
                             width="435"
                             height="230"
                             class="the-card__image | u-aspect-ratio"
@@ -1809,9 +1732,8 @@ class templateBlogHome
 
                       <div class="the-card__caption">
                         <h2 class="the-card__title">
-                          <a href="#" class="the-card__permalink">
-                            Chile vs Paraguay | Goles, resumen y compacto del
-                            partido
+                          <a href="<?= $data[0]['url']; ?>" class="the-card__permalink">
+                            <?= $data[0]['titulo']; ?>
                           </a>
                         </h2>
                       </div>
@@ -1820,19 +1742,19 @@ class templateBlogHome
                 </div>
               </div>
 
+              <?php array_shift($data); ?>
+
               <div class="row">
+                <?php foreach($data as $key => $value): ?>
                 <div class="col-md-4">
                   <article class="the-card">
                     <div class="the-card__media">
                       <picture class="the-card__picture">
-                        <source
-                          srcset="https://placehold.co/350x226"
-                          media="(max-width: 767px)"
-                        >
+                        <source srcset="https://placehold.co/350x226" media="(max-width: 767px)" >
                         <img
                           loading="lazy"
-                          src="https://placehold.co/405x277"
-                          alt="{title}"
+                          src="<?= $value['imagen_src']; ?>"
+                          alt="<?= $value['titulo']; ?>"
                           width="405"
                           height="277"
                           class="the-card__image | u-aspect-ratio"
@@ -1843,76 +1765,14 @@ class templateBlogHome
 
                     <div class="the-card__caption">
                       <h2 class="the-card__title">
-                        <a href="#" class="the-card__permalink">
-                          Chile se recompone en la Liga de Naciones Femenina y
-                          consigue un triunfo de oro ante Paraguay
+                        <a href="<?= $value['url']; ?>" class="the-card__permalink">
+                          <?= $value['titulo']; ?>
                         </a>
                       </h2>
                     </div>
                   </article>
                 </div>
-
-                <div class="col-md-4">
-                  <article class="the-card">
-                    <div class="the-card__media">
-                      <picture class="the-card__picture">
-                        <source
-                          srcset="https://placehold.co/350x226"
-                          media="(max-width: 767px)"
-                        >
-                        <img
-                          loading="lazy"
-                          src="https://placehold.co/405x277"
-                          alt="{title}"
-                          width="405"
-                          height="277"
-                          class="the-card__image | u-aspect-ratio"
-                          style="--mobile-aspect-ratio: 350/277; --desktop-aspect-ratio: 405/277;"
-                        >
-                      </picture>
-                    </div>
-
-                    <div class="the-card__caption">
-                      <h2 class="the-card__title">
-                        <a href="#" class="the-card__permalink">
-                          Con novedades: Chile confirmó formación para el
-                          partido ante Paraguay por Liga de Naciones Femenina
-                        </a>
-                      </h2>
-                    </div>
-                  </article>
-                </div>
-
-                <div class="col-md-4">
-                  <article class="the-card">
-                    <div class="the-card__media">
-                      <picture class="the-card__picture">
-                        <source
-                          srcset="https://placehold.co/350x226"
-                          media="(max-width: 767px)"
-                        >
-                        <img
-                          loading="lazy"
-                          src="https://placehold.co/405x277"
-                          alt="{title}"
-                          width="405"
-                          height="277"
-                          class="the-card__image | u-aspect-ratio"
-                          style="--mobile-aspect-ratio: 350/277; --desktop-aspect-ratio: 405/277;"
-                        >
-                      </picture>
-                    </div>
-
-                    <div class="the-card__caption">
-                      <h2 class="the-card__title">
-                        <a href="#" class="the-card__permalink">
-                          Chile vs Paraguay EN VIVO: Dónde verlo ONLINE y GRATIS
-                          partido por Liga de Naciones Femenina
-                        </a>
-                      </h2>
-                    </div>
-                  </article>
-                </div>
+                <?php endforeach; ?>
               </div>
             </div>
           </div>
@@ -1975,85 +1835,69 @@ class templateBlogHome
       <?php if($device=='desktop' && count($data)>0 ): ?>
 
         <div
-          class="main-grid | mobile:my-end-32 | desktop:my-end-68"
+          class="mobile:<?= $extra["margen_sup_mobi"]; ?>  mobile:<?= $extra["margen_inf_mobi"]; ?> | desktop:<?= $extra["margen_sup_desk"]; ?> desktop:<?= $extra["margen_inf_desk"]; ?>"
           style="--desktop-main-gap: 1.25rem;"
         >
-          <div class="main-grid__item main-grid__content">
-            <div class="main-video | u-overflow:hidden u-border-radius">
-              <iframe
-                width="1360"
-                height="765"
-                src="https://www.youtube.com/embed/qQ8JFl7sR94"
-                title="🔴 EN VIVO | CHV Noticias 24/7 - Señal Online"
-                frameborder="0"
-                allow="
-                  accelerometer;
-                  autoplay;
-                  clipboard-write;
-                  encrypted-media;
-                  gyroscope;
-                  picture-in-picture;
-                  web-share;
-                "
-                referrerpolicy="strict-origin-when-cross-origin"
-                allowfullscreen
-                class="main-video__embed | u-responsive-video"
-              ></iframe>
+
+          <!-- TITULO -->
+          <?php if ($extra["activar_titulo_bloque"] ): ?>
+            <?= $this->titulo($extra); ?>
+          <?php endif ?>
+
+          <div class="main-grid">
+            <div class="main-grid__item main-grid__content">
+              <div class="main-video | u-overflow:hidden u-border-radius">
+                <iframe
+                  <?php if($extra['first_block']){ ?>fetchpriority="high" loading="eager" decoding="async"<?php } else { ?> loading="lazy" <?php } ?>
+                  class="main-video__embed | u-responsive-video"
+                  width="560" 
+                  height="315" 
+                  src="https://www.youtube.com/embed/xZjQNaAj8u0?si=0caMBpBu60UcvEXo" 
+                  title="YouTube video player" 
+                  frameborder="0" 
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                  referrerpolicy="strict-origin-when-cross-origin" 
+                  allowfullscreen>
+                </iframe>
+              </div>
             </div>
-          </div>
 
-          <div class="main-grid__item main-grid__aside">
-            <div
-              class="the-box"
-              data-mobile-size="smaller"
-              style="--main-color-bg: var(--color-noticias-300); --main-color-fg: var(--color-white-100);"
-            >
-              <article class="the-card">
-                <div class="the-card__media">
-                  <a
-                    href="#show"
-                    class="the-card__bag | the-bag"
-                    data-color="primary"
-                    >Show</a
-                  >
+            <div class="main-grid__item main-grid__aside">
+              <div class="the-box" data-mobile-size="smaller" style="--main-color-bg: <?= $extra["color_box_post"]; ?>; --main-color-fg: <?= $extra["color_texto"]; ?>;" >
+                <article class="the-card">
+                  <div class="the-card__media">
+                    <a href="#show" class="the-card__bag | the-bag" data-color="primary" >Show</a >
 
-                  <span class="the-card__icon | the-circle-icon">
-                    <svg
-                      alt="Reproducir"
-                      aria-hidden="true"
-                      class="the-circle-icon__image"
-                    >
-                      <use href="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/sprite.svg#play"></use>
-                    </svg>
-                  </span>
+                    <span class="the-card__icon | the-circle-icon">
+                      <svg alt="Reproducir" aria-hidden="true" class="the-circle-icon__image" >
+                        <use href="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/sprite.svg#play"></use>
+                      </svg>
+                    </span>
 
-                  <picture class="the-card__picture">
-                    <source
-                      srcset="https://placehold.co/315x192"
-                      media="(max-width: 767px)"
-                    >
+                    <picture class="the-card__picture">
+                      <source srcset="https://placehold.co/315x192" media="(max-width: 767px)" >
 
-                    <img
-                      loading="lazy"
-                      src="https://placehold.co/435x272"
-                      alt="{title}"
-                      width="435"
-                      height="272"
-                      class="the-card__image | u-aspect-ratio"
-                      style="--mobile-aspect-ratio: 315/192; --desktop-aspect-ratio: 435/272;"
-                    >
-                  </picture>
-                </div>
+                      <img
+                        loading="lazy"
+                        src="<?= $data[0]["imagen_src"]; ?>"
+                        alt="<?= $data[0]["titulo"]; ?>"
+                        width="435"
+                        height="272"
+                        class="the-card__image | u-aspect-ratio"
+                        style="--mobile-aspect-ratio: 315/192; --desktop-aspect-ratio: 435/272;"
+                      >
+                    </picture>
+                  </div>
 
-                <div class="the-card__caption">
-                  <h2 class="the-card__title">
-                    <a href="#" class="the-card__permalink">
-                      Tras días de búsqueda: Encuentran cuerpo de joven que
-                      desapareció tras salir a pescar en Los Ríos
-                    </a>
-                  </h2>
-                </div>
-              </article>
+                  <div class="the-card__caption">
+                    <h2 class="the-card__title">
+                      <a href="<?= $data[0]["url"]; ?>" class="the-card__permalink">
+                        <?= $data[0]["titulo"]; ?>
+                      </a>
+                    </h2>
+                  </div>
+                </article>
+              </div>
             </div>
           </div>
         </div>
@@ -2084,98 +1928,79 @@ class templateBlogHome
       <?php if($device=='desktop' && count($data)>0 ): ?>
 
         <div
-          class="main-grid | mobile:my-end-24 | desktop:my-end-68"
+          class="mobile:<?= $extra["margen_sup_mobi"]; ?>  mobile:<?= $extra["margen_inf_mobi"]; ?> | desktop:<?= $extra["margen_sup_desk"]; ?> desktop:<?= $extra["margen_inf_desk"]; ?>"
           style="--desktop-main-gap: 1.25rem; --mobile-main-gap: 2rem;"
-          data-template="news"
         >
-          <div
-            class="main-grid__item main-grid__content | mobile:-mx mobile:-my-start-24"
-          >
-            <article
-              class="alt-card"
-              data-roundness="true"
-              data-stack="true"
-              data-title-shadow="true"
-              data-mobile-roundness="false"
-            >
-              <div class="alt-card__media">
-                <picture class="alt-card__picture">
-                  <source
-                    srcset="https://placehold.co/395x346"
-                    media="(max-width: 767px)"
-                  >
+
+          <!-- TITULO -->
+          <?php if ($extra["activar_titulo_bloque"] ): ?>
+            <?= $this->titulo($extra); ?>
+          <?php endif ?>
+
+          <div class="main-grid" data-template="news">
+            <div class="main-grid__item main-grid__content | mobile:-mx mobile:-my-start-24" >
+              <article
+                class="alt-card"
+                data-roundness="true"
+                data-stack="true"
+                data-title-shadow="true"
+                data-mobile-roundness="false"
+                style="<?php if(!empty($extra['color_box_post'])): ?> --caption-color-bg: hsl(from <?= $extra['color_box_post'] ?> h s l / 88%); <?php endif; ?> <?php if(!empty($extra['color_texto'])): ?> --caption-color-fg: <?= $extra['color_texto'] ?>; <?php endif; ?>"
+              >
+                <div class="alt-card__media">
+                  <picture class="alt-card__picture">
+                    <source srcset="https://placehold.co/395x346" media="(max-width: 767px)" >
+                    <img
+                      <?php if($extra['first_block']){ ?>fetchpriority="high" loading="eager" decoding="async"<?php } else { ?> loading="lazy" <?php } ?>
+                      src="<?= $data[0]["imagen_src"]; ?>"
+                      alt="<?= $data[0]["titulo"]; ?>"
+                      width="897"
+                      height="648"
+                      class="alt-card__image | u-aspect-ratio"
+                      style="--mobile-aspect-ratio: 395/346; --desktop-aspect-ratio: 897/648;"
+                    >
+                  </picture>
+                </div>
+
+                <div class="alt-card__caption">
+                  <h1 class="alt-card__title">
+                    <a href="<?= $data[0]["url"]; ?>" class="alt-card__permalink">
+                      <?= $data[0]["titulo"]; ?>
+                    </a>
+                  </h1>
+                </div>
+              </article>
+            </div>
+
+            <?php array_shift($data); ?>
+
+            <div class="main-grid__item main-grid__aside | the-list | flex justify-between" data-roundness="true" 
+              style="<?php if(!empty($extra['color_box_post'])): ?> --main-color-bg: <?= $extra['color_box_post'] ?>; <?php endif; ?> <?php if(!empty($extra['color_texto'])): ?> --main-color-fg: <?= $extra['color_texto'] ?>; <?php endif; ?>">
+              <?php foreach($data as $key => $value): ?>
+              <article class="alt-card | the-list__item">
+                <div class="alt-card__media">
                   <img
                     loading="lazy"
-                    src="https://placehold.co/897x648"
-                    alt="{title}"
-                    width="897"
-                    height="648"
+                    src="<?= $value['imagen_src']; ?>"
+                    alt="<?= $value['titulo']; ?>"
+                    width="334"
+                    height="189"
+                    loading="lazy"
                     class="alt-card__image | u-aspect-ratio"
-                    style="--mobile-aspect-ratio: 395/346; --desktop-aspect-ratio: 897/648;"
+                    style="--aspect-ratio: 334/189"
                   >
-                </picture>
-              </div>
+                </div>
 
-              <div class="alt-card__caption">
-                <h1 class="alt-card__title">
-                  <a href="#" class="alt-card__permalink">
-                    Con amplia ventaja en todas las regiones, Kast es elegido
-                    Presidente
-                  </a>
-                </h1>
-              </div>
-            </article>
-          </div>
-
-          <div
-            class="main-grid__item main-grid__aside | the-list | flex justify-between"
-            data-roundness="true"
-          >
-            <article class="alt-card | the-list__item">
-              <div class="alt-card__media">
-                <img
-                  src="https://placehold.co/334x189"
-                  alt="{title}"
-                  width="334"
-                  height="189"
-                  loading="lazy"
-                  class="alt-card__image | u-aspect-ratio"
-                  style="--aspect-ratio: 334/189"
-                >
-              </div>
-
-              <div class="alt-card__caption">
-                <h2 class="alt-card__title">
-                  <a href="#" class="alt-card__permalink">
-                    Elecciones Presidenciales: De Paine a La Moneda: La historia
-                    y el camino de José Antonio Kast
-                  </a>
-                </h2>
-              </div>
-            </article>
-
-            <article class="alt-card | the-list__item">
-              <div class="alt-card__media">
-                <img
-                  src="https://placehold.co/334x189"
-                  alt="{title}"
-                  width="334"
-                  height="189"
-                  loading="lazy"
-                  class="alt-card__image | u-aspect-ratio"
-                  style="--aspect-ratio: 334/189"
-                >
-              </div>
-
-              <div class="alt-card__caption">
-                <h2 class="alt-card__title">
-                  <a href="#" class="alt-card__permalink">
-                    Presidente Boric recibe en La Moneda a José Antonio Kast
-                    tras su amplio triunfo en el balotaje
-                  </a>
-                </h2>
-              </div>
-            </article>
+                <div class="alt-card__caption">
+                  <h2 class="alt-card__title">
+                    <a href="<?= $value['url']; ?>" class="alt-card__permalink">
+                      <?= $value['titulo']; ?>
+                    </a>
+                  </h2>
+                </div>
+              </article>
+              <?php endforeach; ?>
+            </div>
           </div>
         </div>
 
@@ -2198,23 +2023,28 @@ class templateBlogHome
 
       $coun_post = count($data);
 
+      // var_dump($data); die();
+
       ob_start();
 
       ?>
       <!-- bloque_1 -->
       <?php if($device=='desktop' && count($data)>0 ): ?>
 
-        <div class="main-hero u-full-width | mobile:py-start-36 mobile:py-end-36 mobile:my-end-32 | desktop:py-start-80" >
+        <div class="main-hero <?= $extra['ultra_width']; ?> | mobile:py-start-36 mobile:py-end-36 | desktop:py-start-80 | mobile:<?= $extra["margen_sup_mobi"]; ?>  mobile:<?= $extra["margen_inf_mobi"]; ?> | desktop:<?= $extra["margen_sup_desk"]; ?> desktop:<?= $extra["margen_inf_desk"]; ?>" 
+             style="--main-color-bg: <?= $extra['color_fondo']; ?>; --main-color-fg: <?= $extra['color_texto']; ?> ">
           <img
-            src="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/home-bg.png"
+            <?php if($extra['first_block']){ ?>fetchpriority="high" loading="eager" decoding="async"<?php } else { ?> loading="lazy" <?php } ?>
+            src="<?= $extra['image_fondo_desk']; ?>"
             alt="¡Llegó las gata! Cata Days expuso lo mejor de su repertorio con un reggaetón intenso"
             class="main-hero__image"
             aria-hidden="true"
           >
 
           <div class="main-hero__container | u-container">
+            <?php foreach($data as $key => $value): ?>
             <article class="main-hero__card | main-hero-card | desktop:px-start-68">
-              <a href="#" class="main-hero-card__media">
+              <a href="<?= $value['url']; ?>" title ="<?= $value['titulo']; ?>" class="main-hero-card__media">
                 <picture class="main-hero-card__picture">
                   <source
                     srcset="https://placehold.co/243x187"
@@ -2222,8 +2052,8 @@ class templateBlogHome
                   >
                   <img
                     loading="lazy"
-                    src="https://placehold.co/294x226"
-                    alt="{title}"
+                    src="<?= $value['imagen_src']; ?>"
+                    alt="<?= $value['titulo']; ?>"
                     width="294"
                     height="226"
                     class="main-hero-card__image | u-aspect-ratio"
@@ -2243,16 +2073,16 @@ class templateBlogHome
               </a>
 
               <div class="main-hero-card__caption">
-                <a href="#" class="main-hero-card__category">Fiebre de Baile</a>
+                <a href="<?= $value['categoria_url']; ?>" class="main-hero-card__category" title="<?= $value['categoria']; ?>"><?= $value['categoria']; ?></a>
 
                 <h1 class="main-hero-card__title | all:my-start-4">
-                  <a href="#" class="main-hero-card__permalink">
-                    ¡Llegó las gata! Cata Days expuso lo mejor de su repertorio con
-                    un reggaetón intenso
+                  <a href="<?= $value['url']; ?>" class="main-hero-card__permalink" title="<?= $value['titulo']; ?>">
+                    <?= $value['titulo']; ?>
                   </a>
                 </h1>
               </div>
             </article>
+            <?php endforeach; ?>
           </div>
         </div>
 
@@ -2684,6 +2514,51 @@ class templateBlogHome
                   </article>
                 </div>
               </div>
+
+              <div class="the-box | all:my-start-28" data-mobile-size="smaller" style="--main-color-bg: var(--color-deportes-200);" >
+                <article class="the-card">
+                  <div class="the-card__media">
+                    <a href="#futbol-chileno" class="the-card__bag | the-bag" data-color="primary" >Fútbol chileno</a>
+
+                    <span class="the-card__icon | the-circle-icon">
+                      <svg
+                        alt="Reproducir"
+                        aria-hidden="true"
+                        class="the-circle-icon__image"
+                      >
+                        <use href="./assets/img/sprite.svg#play"></use>
+                      </svg>
+                    </span>
+
+                    <picture class="the-card__picture">
+                      <source
+                        srcset="https://placehold.co/315x192"
+                        media="(max-width: 767px)"
+                      >
+
+                      <img
+                        loading="lazy"
+                        src="https://placehold.co/435x278"
+                        alt="{title}"
+                        width="435"
+                        height="278"
+                        class="the-card__image | u-aspect-ratio"
+                        style="--mobile-aspect-ratio: 315/192; --desktop-aspect-ratio: 435/278;"
+                      >
+                    </picture>
+                  </div>
+
+                  <div class="the-card__caption">
+                    <h2 class="the-card__title">
+                      <a href="#" class="the-card__permalink">
+                        VIDEO | “Estoy desesperado aquí”: El solitario festejo del
+                        suspendido DT de Deportes Concepción
+                      </a>
+                    </h2>
+                  </div>
+                </article>
+              </div>
+
             </div>
 
           <?php /*
@@ -2834,14 +2709,14 @@ class templateBlogHome
         <!-- Bloque Publicidad -->
         <?php if($device=='desktop' /*&& isset($data['banner_d']) && !empty($data['banner_d'])*/ ): ?>
 
-          <div class="u-the-banner | all:my-<?= $data['margen_desk'] ?> | mob:hide" style="display: flex; justify-content: center; min-height: 90px;">
+          <div class="u-the-banner | mobile:<?= $data["margen_sup_mobi"]; ?>  mobile:<?= $data["margen_inf_mobi"]; ?> | desktop:<?= $data["margen_sup_desk"]; ?> desktop:<?= $data["margen_inf_desk"]; ?>" style="display: flex; justify-content: center; min-height: 90px;">
             <div class="ad-skeleton skeleton-rect" aria-hidden="false" role="status" aria-live="polite" id="adSkeleton" style="width: 970px; height: 250px; position: absolute;"></div>
             <?php echo $data['banner_d'] ?>
           </div>
 
         <?php elseif($device=='mobile' && isset($data['banner_m']) && !empty($data['banner_m']) ): ?>   
 
-          <div class="u-the-banner | all:py-16 all:my-<?= $data['margen_mobi'] ?> | u-the-banner u-bg | desk:hide" style="--clr-bg: var(--clr-highlight);" style="display: flex; justify-content: center; min-height: 90px;">
+          <div class="u-the-banner | mobile:<?= $data["margen_sup_mobi"]; ?>  mobile:<?= $data["margen_inf_mobi"]; ?> | desktop:<?= $data["margen_sup_desk"]; ?> desktop:<?= $data["margen_inf_desk"]; ?>" style="display: flex; justify-content: center; min-height: 90px;">
             <div class="ad-skeleton skeleton-rect" aria-hidden="false" role="status" aria-live="polite" id="adSkeleton" style="width: 300px; height: 90px; position: absolute;"></div>
             <?php echo $data['banner_m'] ?>
           </div>
@@ -2855,6 +2730,56 @@ class templateBlogHome
         ob_end_clean();
 
         return $html;
+
+    }
+
+    function titulo($extra){
+
+      $html      = '';
+      // var_dump($extra); die();
+      ob_start();
+
+      ?>
+
+      <?php if ($extra["tipo_titulo"] === 1 ): ?>
+
+        <header class="main-section__header | mobile:my-end-8 | desktop:my-end-16">
+          <?php if(isset($extra["enlace_bloque"])): ?><a href="<?= $extra["enlace_bloque"]; ?>" title="<?php echo $extra['titulo_bloque']; ?>"><?php endif; ?>
+          <h2 class="main-section__title | the-title" style="--main-color-fg: <?= $extra["color_titulo"]; ?>;"><?= $extra["titulo_bloque"] ;?></h2>
+          <?php if(isset($extra["enlace_bloque"])): ?></a><?php endif; ?>
+        </header>
+
+      <?php elseif($extra["tipo_titulo"] === 2): ?>
+
+        <header class="main-section__header | mobile:my-end-8 | desktop:my-end-16">
+          <?php if(isset($extra["enlace_bloque"])): ?><a href="<?= $extra["enlace_bloque"]; ?>" title="<?php echo $extra['titulo_bloque']; ?>"><?php endif; ?>
+          <img loading="lazy" src="<?= $extra["imagen_titulo"] ;?>" alt="Imagen Titulo <?= $extra["titulo_bloque"]; ?>" class="main-hero__logo | u-img" width="313" height="54" style="--desk-w: 19.5625rem;">
+          <?php if(isset($extra["enlace_bloque"])): ?></a><?php endif; ?>
+        </header>
+
+      <?php elseif($extra["tipo_titulo"] === 3): ?>
+        <header class="main-section__header | mobile:my-end-28 | desktop:my-end-40 desktop:px-start-36" >
+          <?php if(isset($extra["enlace_bloque"])): ?><a href="<?= $extra["enlace_bloque"]; ?>" title="<?php echo $extra['titulo_bloque']; ?>"><?php endif; ?>
+            <svg
+              alt="<?= $extra["id_svg_titulo"]; ?>"
+              aria-hidden="true"
+              class="main-section__icon | u-img"
+              height="46"
+              style="--mobile-width: 11.875rem; --desktop-width: 17.6875rem;"
+              width="214"
+            >
+              <use href="<!--#echo encoding='none' var='path_relative_templates' default='' -->/includes/assets/img/sprite.svg#<?= $extra["id_svg_titulo"]; ?>"></use>
+            </svg>
+          <?php if(isset($extra["enlace_bloque"])): ?></a><?php endif; ?>
+        </header>
+
+      <?php endif; ?>
+
+      <?php
+
+      $html = ob_get_contents();
+      ob_end_clean();
+      return $html;
 
     }
 
